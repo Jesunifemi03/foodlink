@@ -1,0 +1,13 @@
+{
+  "name": "foodlink",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Alabama FoodLink: find free food in Huntsville and Madison County, Alabama. CS 410 Team 2 project.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.49.0"
+  }
+}

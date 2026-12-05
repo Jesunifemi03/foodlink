@@ -1,13 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body><title>Alabama FoodLink</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alabama FoodLink</title>
+<meta name="description" content="Find free food pantries, meals and food giveaways in Huntsville and Madison County, Alabama. No account needed.">
+<style>[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+</head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: the FoodLink phone app from the deck. On a laptop it sits in a phone frame centered on the page;
    on a real phone it fills the screen. One light look, matching the mockups. */
 :root {
-  --page: #E9EEE7; --bg: #F5F7F4; --card: #FFFFFF; --line: #E2E7E1; --ink: #1B1F1C; --muted: #6B736D; --soft: #EEF2EC;
+  --page: #E9EEE7; --bg: #F5F7F4; --card: #FFFFFF; --line: #D9DFD8; --ink: #1B1F1C; --muted: #5C645E; --soft: #EEF2EC;
   --green: #1E6B45; --green-d: #154D32; --green-t: #E7F2EC; --ai: #4F46E5; --ai-t: #EEF0FF; --ai-line: #D7DBFA;
-  --amber: #A16207; --amber-t: #FDF3E1; --red: #B3261E; --red-t: #FBEAE8;
+  --amber: #94590A; --amber-t: #FDF3E1; --red: #B3261E; --red-t: #FBEAE8;
   --map: #E9EFE6; --park: #D3E8CF; --road: #FFFFFF; --water: #D3E3EC; --me: #4285F4;
   --shadow: 0 1px 2px rgba(20,40,25,.06), 0 4px 14px rgba(20,40,25,.07);
   --font: "Poppins", "Segoe UI", Arial, sans-serif;
@@ -46,13 +52,27 @@ svg.i { flex: none; display: inline-block; vertical-align: middle; }
 .scroll::-webkit-scrollbar { display: none; }
 .pad { padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
 .tabbar { flex: none; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 4px; position: relative; z-index: 5; }
-.tabbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: #969D98; padding: 2px 0; }
+.tabbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: #5C645E; padding: 2px 0; min-height: 44px; }
 .tabbar button[aria-current="page"] { color: var(--green); font-weight: 600; }
 .homebar { height: 22px; display: grid; place-items: center; background: var(--card); flex: none; }
 .homebar i { width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
 @media (max-width: 520px) { .tabbar { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 520px) { .homebar { display: none; } }
 .toast { position: absolute; left: 16px; right: 16px; bottom: 90px; background: var(--green-d); color: #fff; padding: 11px 14px; border-radius: 12px; font-size: 13px; z-index: 20; box-shadow: var(--shadow); text-align: center; }
+
+/* ---------- Accessibility ---------- */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--green-d); color: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 56px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.scroll.big { zoom: 1.18; }
+.textsize { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; color: var(--ink); }
+.textsize[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.leaflet-container { font-family: var(--font); background: var(--map); }
+.lmap { width: 100%; height: 100%; }
+.fl-pin { background: none; border: 0; }
+.fl-pin svg { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.leaflet-marker-icon:focus-visible { outline: 3px solid var(--ai); outline-offset: 2px; border-radius: 6px; }
+.leaflet-control-attribution { font-size: 9px; }
 
 /* ---------- Components ---------- */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
@@ -94,7 +114,7 @@ textarea { resize: vertical; min-height: 64px; }
 .hello p { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .privacy { display: flex; align-items: center; gap: 12px; background: var(--green-t); border-radius: 14px; padding: 11px 14px; }
 .privacy b { display: block; color: var(--green-d); font-size: 13px; }
-.privacy span { display: block; color: var(--green-d); font-size: 10.5px; }
+.privacy span { display: block; color: var(--green-d); font-size: 11.5px; }
 .zip { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 14px; }
 .zip input { border: 0; padding: 8px 0; font-size: 15px; background: transparent; }
 .zip input:focus-visible { outline: none; }
@@ -114,7 +134,7 @@ textarea { resize: vertical; min-height: 64px; }
 .send { width: 34px; height: 34px; border-radius: 50%; background: var(--ai); border: 0; display: grid; place-items: center; flex: none; }
 .examples { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .examples::-webkit-scrollbar { display: none; }
-.examples button { flex: none; border: 1px dashed #C3C8F6; background: var(--card); color: var(--ai); border-radius: 999px; padding: 3px 10px; font-size: 11px; }
+.examples button { flex: none; border: 1px dashed #A9B0F2; background: var(--card); color: #3F37C9; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; }
 .sec { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
 .sec h2 { font-size: 16px; }
 .event { display: flex; align-items: center; gap: 13px; padding: 12px; width: 100%; text-align: left; }
@@ -134,7 +154,7 @@ textarea { resize: vertical; min-height: 64px; }
 .understood { background: var(--ai-t); border: 1px solid var(--ai-line); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
 .understood .u { display: flex; align-items: center; gap: 7px; color: var(--ai); font-weight: 600; font-size: 12.5px; }
 .understood p { font-size: 12.5px; }
-.lockline { display: flex; align-items: center; gap: 6px; color: var(--green-d); font-size: 10.5px; font-weight: 500; }
+.lockline { display: flex; align-items: center; gap: 6px; color: var(--green-d); font-size: 11.5px; font-weight: 500; }
 .mapbox { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--map); }
 .mapbox svg { width: 100%; height: 100%; display: block; }
 .toggle { position: absolute; top: 9px; right: 9px; display: inline-flex; background: var(--card); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); }
@@ -175,7 +195,7 @@ textarea { resize: vertical; min-height: 64px; }
 .fb h3 { font-size: 14px; }
 .okchip { background: var(--green-t); color: var(--green-d); border: 1px solid #CFE3D6; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 12px; display: inline-flex; gap: 5px; align-items: center; }
 .badchip { background: var(--card); color: var(--red); border: 1px solid #EBC8C4; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 12px; }
-.foot { text-align: center; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.foot { text-align: center; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
 
 /* ---------- Organizer / review / alerts ---------- */
 .title-row { display: flex; align-items: center; gap: 10px; padding-top: 6px; }
@@ -209,14 +229,16 @@ textarea { resize: vertical; min-height: 64px; }
             <svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#1B1F1C"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="#1B1F1C"/><rect x="23.5" y="4" width="2" height="5" rx="1" fill="#1B1F1C"/></svg>
           </span>
         </div>
-        <div class="scroll" id="scroll"></div>
+        <a class="skip" href="#scroll" id="skip">Skip to content</a>
+        <main class="scroll" id="scroll" tabindex="-1"></main>
         <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
         <div class="homebar" aria-hidden="true"><i></i></div>
-        <div class="toast" id="toast" hidden role="status"></div>
+        <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+        <div class="sr" id="announce" aria-live="polite"></div>
       </div>
     </div>
   </div>
-  <p class="stage-note"><b>FoodLink prototype</b> · all listings are fictional sample data for a class project</p>
+  <p class="stage-note" id="stage-note"><b>FoodLink prototype</b> · all listings are fictional sample data for a class project</p>
 </div>
 
 <script>
@@ -269,7 +291,7 @@ function ico(name, size = 18, color = "currentColor") {
 let toastTimer;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200); }
 function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; } }
-async function copy(text, label) { try { await navigator.clipboard.writeText(text); toast("Copied " + (label || text)); } catch (e) { toast(text); } }
+async function copy(text, label) { try { await navigator.clipboard.writeText(text); toast(tx("Copied ", "Copiado: ") + (label || text)); } catch (e) { toast(text); } }
 
 // ================= Language =================
 const STR = {
@@ -287,7 +309,10 @@ const STR = {
     who: "Quién puede ir", what: "Qué hay disponible", tap: "Toca una etiqueta para cambiarla", openNow: "Abierto ahora", try: "Prueba:" }
 };
 let LANG = store("foodlink-lang") === "es" ? "es" : "en";
+let BIGTEXT = store("foodlink-bigtext") === true;
 const T = k => STR[LANG][k];
+const tx = (en, es) => LANG === "es" ? es : en;
+const LOCALE = () => LANG === "es" ? "es-US" : "en-US";
 
 // ================= Time (America/Chicago) =================
 function nowCentral() {
@@ -295,7 +320,8 @@ function nowCentral() {
   const get = t => parts.find(p => p.type === t)?.value;
   return { dow: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(get("weekday")), hour: (parseInt(get("hour"), 10) % 24) + parseInt(get("minute"), 10) / 60 };
 }
-const DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAYS = { en: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], es: ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"] };
+const dayName = i => DAYS[LANG][i];
 const fmtH = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const ap = hh >= 12 && hh < 24 ? "PM" : "AM"; const h12 = ((hh + 11) % 12) + 1; return h12 + (mm ? ":" + String(mm).padStart(2, "0") : "") + " " + ap; };
 
 // ================= Geography =================
@@ -337,12 +363,42 @@ const BASE = [
   { id: "s23", name: "AAMU Area Weekend Meal", type: "meal", addr: "4000 Chase Rd", zip: "35762", lat: 34.7890, lng: -86.5770, phone: "256-555-0123", hours: wk([0], 13, 15), tags: ["freeMeal","noId","kids"], elig: "Students and neighbors.", food: "Sunday lunch", verified: 2, org: true },
   { id: "s24", name: "Northeast Summer Meals", type: "school", addr: "2500 Mastin Lake Rd NW", zip: "35810", lat: 34.7860, lng: -86.6060, phone: "256-555-0124", hours: wk([1,2,3,4,5], 11.5, 13), tags: ["freeMeal","kids","noId"], elig: "Children 18 and under.", food: "Free lunch for kids", verified: 10, org: true }
 ];
-const TYPE_LABEL = { pantry: "Food pantry", meal: "Free meal", event: "Food giveaway", school: "Kids' meals" };
-const TAG_LABEL = { groceries: "Groceries", freeMeal: "Free meals", noId: "No ID", kids: "Kids & families", wheelchair: "Wheelchair access" };
-const FILTERS = [
-  { key: "openToday", label: "Open today" }, { key: "openNow", label: "Open now" }, { key: "freeMeal", label: "Free meals" },
-  { key: "groceries", label: "Groceries" }, { key: "noId", label: "No ID required" }, { key: "kids", label: "Kids & families" }, { key: "wheelchair", label: "Wheelchair access" }
-];
+const ES_TEXT = {
+  s01: ["Cualquier persona. No se necesita identificación, comprobante de ingresos ni registro.", "Víveres, frutas y verduras frescas, pan"],
+  s02: ["Todos son bienvenidos; niños con un adulto.", "Almuerzo caliente, de lunes a viernes"],
+  s03: ["Familias con niños. Traiga cualquier carta con una dirección (opcional).", "Víveres, pañales, comida para bebé"],
+  s04: ["Estudiantes y vecinos. Sin preguntas.", "Meriendas, víveres, artículos de higiene"],
+  s05: ["Cualquier persona.", "Cena caliente martes y jueves"],
+  s06: ["Residentes del condado de Madison. Se pide identificación con foto.", "Enlatados, arroz, frijoles"],
+  s07: ["Cualquier persona, hasta agotar existencias.", "Cajas de frutas, verduras y leche"],
+  s08: ["Cualquier persona.", "Comidas calientes el fin de semana"],
+  s09: ["Cualquier persona del condado de Madison.", "Víveres, carne congelada, frutas y verduras"],
+  s10: ["Niños y jóvenes de 18 años o menos. Sin registro.", "Almuerzo gratis para niños"],
+  s11: ["Registro en la primera visita.", "Víveres"],
+  s12: ["Todos son bienvenidos.", "Cena familiar los miércoles"],
+  s13: ["Cualquier persona.", "Víveres no perecederos"],
+  s14: ["Cualquier persona, desde el carro.", "Cajas de frutas, verduras y lácteos"],
+  s15: ["Residentes del sur de Huntsville. Traiga identificación con foto.", "Víveres, frutas y verduras"],
+  s16: ["Cualquier persona.", "Desayuno los sábados"],
+  s17: ["Niños de 18 años o menos.", "Desayuno gratis para niños"],
+  s18: ["Se pide comprobante de domicilio.", "Víveres"],
+  s19: ["Cualquier persona, todos los días.", "Cena caliente diaria"],
+  s20: ["Tome lo que necesite, 24/7.", "Lo reabastecen voluntarios cada día"],
+  s21: ["Cualquier persona.", "Víveres, frutas y verduras"],
+  s22: ["Cualquier persona.", "Cajas de víveres y una parrillada"],
+  s23: ["Estudiantes y vecinos.", "Almuerzo los domingos"],
+  s24: ["Niños de 18 años o menos.", "Almuerzo gratis para niños"]
+};
+const eligOf = l => LANG === "es" && ES_TEXT[l.id] ? ES_TEXT[l.id][0] : l.elig;
+const foodOf = l => LANG === "es" && ES_TEXT[l.id] ? ES_TEXT[l.id][1] : l.food;
+const TYPES = { pantry: ["Food pantry", "Despensa de comida"], meal: ["Free meal", "Comida gratis"], event: ["Food giveaway", "Reparto de comida"], school: ["Kids' meals", "Comidas para niños"] };
+const TAGS = { groceries: ["Groceries", "Víveres"], freeMeal: ["Free meals", "Comidas gratis"], noId: ["No ID", "Sin identificación"], kids: ["Kids & families", "Niños y familias"], wheelchair: ["Wheelchair access", "Acceso en silla de ruedas"] };
+const FILTER_TXT = { openToday: ["Open today", "Abierto hoy"], openNow: ["Open now", "Abierto ahora"], freeMeal: ["Free meals", "Comidas gratis"], groceries: ["Groceries", "Víveres"], noId: ["No ID required", "Sin identificación"], kids: ["Kids & families", "Niños y familias"], wheelchair: ["Wheelchair access", "Silla de ruedas"] };
+const typeLabel = k => TYPES[k] ? tx(...TYPES[k]) : k;
+const tagLabel = k => TAGS[k] ? tx(...TAGS[k]) : k;
+const filterLabel = k => FILTER_TXT[k] ? tx(...FILTER_TXT[k]) : k;
+const TAG_LABEL = TAGS;
+const FILTERS = Object.keys(FILTER_TXT).map(key => ({ key }));
 
 // ================= State =================
 const S = {
@@ -353,13 +409,18 @@ const S = {
 let db = null, sample = null, canReview = true;
 
 // ================= Security helpers =================
-const CODE_LIKE = /<\s*\/?\s*(script|iframe|img|svg|object|embed|style)|javascript:|on\w+\s*=|<[^>]+>|(\b(select|insert|delete|drop|update|union)\b[\s\S]*\b(from|into|table|set)\b)|(--|;)\s*$|'\s*or\s*'?1'?\s*=\s*'?1/i;
+// Code-like input: HTML/script injection, JavaScript URLs, inline handlers, and SQL *statements* (not everyday words like "select" or "table").
+const CODE_LIKE = new RegExp([
+  "<\\s*\\/?\\s*(script|iframe|img|svg|object|embed|style|link|meta)", "javascript\\s*:", "\\bon\\w+\\s*=", "<[^>]+>",
+  "\\bselect\\s+[\\w*,\\s.()]+?\\s+from\\s+\\w+\\s*(where\\b|;|--|$)", "\\binsert\\s+into\\b", "\\bdelete\\s+from\\b", "\\bdrop\\s+(table|database)\\b",
+  "\\bunion\\s+(all\\s+)?select\\b", "\\bupdate\\s+\\w+\\s+set\\b", ";\\s*(drop|delete|insert|update|select|shutdown)\\b", "'\\s*(--|#|;)", "'\\s*or\\s*'?1'?\\s*=\\s*'?1"
+].join("|"), "i");
 const clean = (v, max) => String(v || "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, max);
 const looksLikeCode = v => CODE_LIKE.test(String(v || ""));
-function logEvent(kind, msg) { S.log.unshift({ t: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }), kind, msg }); S.log = S.log.slice(0, 60); if (S.screen === "review") render(); }
+function logEvent(kind, msg, msgEs) { S.log.unshift({ t: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }), kind, msg, es: msgEs || msg }); S.log = S.log.slice(0, 60); if (S.screen === "review") render(); }
 function rateLimit(action, max, windowMs) {
   const now = Date.now(); const list = (S.actions[action] || []).filter(t => now - t < windowMs);
-  if (list.length >= max) { S.actions[action] = list; logEvent("warn", `Rate limit: blocked extra ${action} (max ${max} per ${Math.max(1, Math.round(windowMs / 60000))} min)`); return false; }
+  if (list.length >= max) { S.actions[action] = list; logEvent("warn", `Rate limit: blocked extra ${action} (max ${max} per ${Math.max(1, Math.round(windowMs / 60000))} min)`, `Límite de uso: se bloqueó ${action} extra (máx. ${max} cada ${Math.max(1, Math.round(windowMs / 60000))} min)`); return false; }
   list.push(now); S.actions[action] = list; return true;
 }
 
@@ -371,19 +432,19 @@ const daysSince = l => l.verifiedAt ? Math.max(0, Math.floor((Date.now() - l.ver
 function freshness(l) { const d = daysSince(l), c = Math.min(confirmCount(l.id), 5), r = openReports(l.id); return Math.max(0, Math.min(100, Math.round(100 - d * 3 + c * 4 - r * 25 - (l.org ? 0 : 10)))); }
 function freshBadge(l) {
   const f = freshness(l), d = daysSince(l);
-  if (openReports(l.id) > 0) return { cls: "b-red", text: "Problem reported" };
-  if (f < 70) return { cls: "b-amber", text: "Check hours" };
-  return { cls: "b-green", text: d === 0 ? "Verified today" : `Verified ${d} day${d === 1 ? "" : "s"} ago` };
+  if (openReports(l.id) > 0) return { cls: "b-red", text: tx("Problem reported", "Problema reportado") };
+  if (f < 70) return { cls: "b-amber", text: tx("Check hours", "Verifique el horario") };
+  return { cls: "b-green", text: d === 0 ? tx("Verified today", "Verificado hoy") : tx(`Verified ${d} day${d === 1 ? "" : "s"} ago`, `Verificado hace ${d} día${d === 1 ? "" : "s"}`) };
 }
 function eventDate(l) { const d = new Date(); d.setDate(d.getDate() + (l.eventIn || 0)); return d; }
 function todayHours(l) { const { dow } = nowCentral(); if (l.type === "event" && l.eventHours) return (l.eventIn || 0) === 0 ? l.eventHours : null; return l.hours ? l.hours[dow] : null; }
 const isOpenToday = l => !!todayHours(l);
 function isOpenNow(l) { const h = todayHours(l); if (!h) return false; const { hour } = nowCentral(); return hour >= h[0] && hour < h[1]; }
 function whenText(l) {
-  if (l.type === "event" && l.eventHours) { const d = eventDate(l); const lbl = (l.eventIn || 0) === 0 ? "Today" : l.eventIn === 1 ? "Tomorrow" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); return `${lbl} ${fmtH(l.eventHours[0])}–${fmtH(l.eventHours[1])}`; }
-  const h = todayHours(l); if (!h) return "Closed today";
-  if (h[0] === 0 && h[1] === 24) return "Open 24 hours";
-  return isOpenNow(l) ? `Open until ${fmtH(h[1])}` : `Today ${fmtH(h[0])}–${fmtH(h[1])}`;
+  if (l.type === "event" && l.eventHours) { const d = eventDate(l); const lbl = (l.eventIn || 0) === 0 ? tx("Today", "Hoy") : l.eventIn === 1 ? tx("Tomorrow", "Mañana") : d.toLocaleDateString(LOCALE(), { weekday: "short", month: "short", day: "numeric" }); return `${lbl} ${fmtH(l.eventHours[0])}–${fmtH(l.eventHours[1])}`; }
+  const h = todayHours(l); if (!h) return tx("Closed today", "Cerrado hoy");
+  if (h[0] === 0 && h[1] === 24) return tx("Open 24 hours", "Abierto 24 horas");
+  return isOpenNow(l) ? tx(`Open until ${fmtH(h[1])}`, `Abierto hasta las ${fmtH(h[1])}`) : tx(`Today ${fmtH(h[0])}–${fmtH(h[1])}`, `Hoy ${fmtH(h[0])}–${fmtH(h[1])}`);
 }
 function activeTags() { const s = new Set(S.filters); for (const t of S.aiTags) if (t.kind === "filter") s.add(t.key); return s; }
 function visible() {
@@ -403,7 +464,7 @@ function visible() {
 function proj(lat, lng, w, h, b = BOUNDS) { return [(lng - b.lngMin) / (b.lngMax - b.lngMin) * w, (b.latMax - lat) / (b.latMax - b.latMin) * h]; }
 function drawMap({ w = 600, h = 420, bounds = BOUNDS, pins = [], me = null, big = null, onPin = null, labels = true }) {
   const ns = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("preserveAspectRatio", "xMidYMid slice"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Map of nearby food resources");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("preserveAspectRatio", "xMidYMid slice"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", tx("Map of nearby food resources", "Mapa de recursos de comida cercanos"));
   const add = (tag, a, p = svg) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(a)) n.setAttribute(k, v); p.append(n); return n; };
   const P = (lat, lng) => proj(lat, lng, w, h, bounds);
   add("rect", { x: 0, y: 0, width: w, height: h, fill: "var(--map)" });
@@ -418,7 +479,7 @@ function drawMap({ w = 600, h = 420, bounds = BOUNDS, pins = [], me = null, big 
   road([[34.83,-86.640],[34.69,-86.635]], 5); road([[34.76,-86.78],[34.76,-86.50]], 5); road([[34.70,-86.78],[34.705,-86.55]], 5);
   road([[34.80,-86.60],[34.79,-86.50]], 5); road([[34.83,-86.745],[34.62,-86.745]], 5); road([[34.83,-86.565],[34.70,-86.55]], 4); road([[34.68,-86.60],[34.62,-86.53]], 4);
   if (labels) { const lab = (lat, lng, t) => { const [x, y] = P(lat, lng); if (x < 10 || x > w - 10 || y < 10 || y > h - 6) return; const n = add("text", { x, y, "font-size": Math.max(10, w / 55), fill: "var(--muted)", "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-weight": 700, "letter-spacing": ".06em" }); n.textContent = t; };
-    lab(34.718, -86.560, "DOWNTOWN"); lab(34.722, -86.757, "MADISON"); lab(34.800, -86.572, "AAMU"); lab(34.652, -86.690, "REDSTONE ARSENAL"); }
+    lab(34.718, -86.560, tx("DOWNTOWN", "CENTRO")); lab(34.722, -86.757, "MADISON"); lab(34.800, -86.572, "AAMU"); lab(34.652, -86.690, "REDSTONE ARSENAL"); }
   if (me) { const [x, y] = P(me[0], me[1]); add("circle", { cx: x, cy: y, r: 18, fill: "var(--me)", opacity: .18 }); add("circle", { cx: x, cy: y, r: 8, fill: "#fff" }); add("circle", { cx: x, cy: y, r: 5.5, fill: "var(--me)" }); }
   for (const p of pins) {
     const [x, y] = P(p.lat, p.lng); if (x < -20 || x > w + 20 || y < -20 || y > h + 30) continue;
@@ -430,12 +491,53 @@ function drawMap({ w = 600, h = 420, bounds = BOUNDS, pins = [], me = null, big 
   }
   return svg;
 }
+// ================= Real map (OpenStreetMap + Leaflet), falls back to the drawn map =================
+let liveMaps = [];
+const AFTER = [];
+const hasLeaflet = () => typeof window.L === "object" && window.L && typeof window.L.map === "function";
+let tilesBroken = false;
+function pinIcon(color, big) {
+  const w = big ? 34 : 26, h = big ? 44 : 34;
+  return window.L.divIcon({ className: "fl-pin", iconSize: [w, h], iconAnchor: [w / 2, h], popupAnchor: [0, -h],
+    html: `<svg width="${w}" height="${h}" viewBox="-12 -26 24 28" aria-hidden="true"><path d="M0 0 C -9 -10 -10 -20 0 -24 C 10 -20 9 -10 0 0 Z" fill="${color}" stroke="#fff" stroke-width="1.6"/><circle cx="0" cy="-15.5" r="3.4" fill="#fff"/></svg>` });
+}
+const cssColor = c => c.startsWith("var(") ? getComputedStyle(document.documentElement).getPropertyValue(c.slice(4, -1)).trim() || "#1E6B45" : c;
+// mapBox(): returns a container; a real map is mounted into it after render, or the drawn SVG map if Leaflet/tiles are unavailable.
+function mapBox(opts) {
+  const box = el("div", { class: "lmap" });
+  const svgFallback = () => box.replaceChildren(drawMap(opts.svg));
+  if (!hasLeaflet() || tilesBroken) { svgFallback(); return box; }
+  AFTER.push(() => {
+    try {
+      const Lf = window.L;
+      const m = Lf.map(box, { zoomControl: opts.zoom !== false, attributionControl: true, scrollWheelZoom: false, keyboard: true, dragging: opts.drag !== false, tap: true });
+      m.getContainer().setAttribute("aria-label", tx("Map of nearby food resources", "Mapa de recursos de comida cercanos"));
+      const tiles = Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
+      let loaded = false, errors = 0;
+      tiles.on("tileload", () => { loaded = true; });
+      tiles.on("tileerror", () => { errors++; if (!loaded && errors >= 4) { tilesBroken = true; m.remove(); liveMaps = liveMaps.filter(x => x !== m); svgFallback(); } });
+      if (opts.me) Lf.circleMarker(opts.me, { radius: 7, color: "#fff", weight: 3, fillColor: "#4285F4", fillOpacity: 1, interactive: false }).addTo(m);
+      const pts = [];
+      for (const p of opts.pins || []) {
+        if (p.dim) continue;
+        const mk = Lf.marker([p.lat, p.lng], { icon: pinIcon(cssColor(p.color), p.id === opts.big), title: p.name, alt: p.name, keyboard: true }).addTo(m);
+        if (opts.onPin) mk.on("click", () => opts.onPin(p.id));
+        mk.on("keypress", e => { if (opts.onPin && e.originalEvent && e.originalEvent.key === "Enter") opts.onPin(p.id); });
+        pts.push([p.lat, p.lng]);
+      }
+      if (opts.fit && pts.length) m.fitBounds(Lf.latLngBounds(pts.concat(opts.me ? [opts.me] : [])), { padding: [28, 28], maxZoom: 15 });
+      else m.setView(opts.center, opts.zoomLevel || 13);
+      liveMaps.push(m);
+    } catch (e) { svgFallback(); }
+  });
+  return box;
+}
 function pinColor(l) { return freshBadge(l).cls === "b-green" && l.org ? "var(--green)" : "var(--amber)"; }
 function boundsAround(lat, lng, spanLat, aspect) { const spanLng = spanLat * aspect * 1.2; return { latMin: lat - spanLat / 2, latMax: lat + spanLat / 2, lngMin: lng - spanLng / 2, lngMax: lng + spanLng / 2 }; }
 // ================= Navigation =================
 const TABS = [
   { id: "home", label: () => T("tabSearch"), icon: "home" }, { id: "map", label: () => T("tabMap"), icon: "map" },
-  { id: "events", label: () => T("tabEvents"), icon: "calendar" }, { id: "alerts", label: () => LANG === "es" ? "Alertas" : "Alerts", icon: "bell" }
+  { id: "events", label: () => T("tabEvents"), icon: "calendar" }, { id: "alerts", label: () => tx("Alerts", "Alertas"), icon: "bell" }
 ];
 function go(screen, opts = {}) {
   if (screen !== S.screen) S.prev = S.screen;
@@ -450,50 +552,61 @@ function renderNav() {
   for (const t of TABS) box.append(el("button", { "aria-current": cur === t.id ? "page" : null, onclick: () => go(t.id) }, ico(t.icon, 22), el("span", { text: t.label() })));
 }
 function render() {
+  for (const m of liveMaps) { try { m.remove(); } catch (e) {} }
+  liveMaps = []; AFTER.length = 0;
+  document.documentElement.lang = LANG;
+  document.title = tx("Alabama FoodLink · Find free food near you", "Alabama FoodLink · Encuentra comida gratis cerca de ti");
+  $("#skip").textContent = tx("Skip to content", "Saltar al contenido");
+  $("#tabbar").setAttribute("aria-label", tx("Main", "Principal"));
+  $("#stage-note").replaceChildren(el("b", { text: tx("FoodLink prototype", "Prototipo de FoodLink") }), tx(" · all listings are fictional sample data for a class project", " · todos los lugares son datos de ejemplo ficticios para un proyecto de clase"));
   renderNav();
-  const sc = $("#scroll"); sc.replaceChildren();
+  const sc = $("#scroll"); sc.replaceChildren(); sc.classList.toggle("big", BIGTEXT);
   const s = S.screen;
   const v = s === "home" ? homeScreen() : s === "results" ? resultsScreen() : s === "detail" ? detailScreen() : s === "map" ? mapScreen()
     : s === "events" ? eventsScreen() : s === "alerts" ? alertsScreen() : s === "org" ? orgScreen() : s === "review" ? reviewScreen() : homeScreen();
   sc.append(v);
+  for (const f of AFTER.splice(0)) f();
 }
+function announce(msg) { const a = $("#announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } }
 
 // ================= Home =================
 function homeScreen() {
   const zipIn = el("input", { type: "text", id: "zip", inputmode: "numeric", maxlength: "5", placeholder: T("zip"), "aria-label": T("zip"), autocomplete: "off" });
-  const zipErr = el("p", { class: "err", hidden: true });
+  const zipErr = el("p", { class: "err", hidden: true, role: "alert" });
   const submitZip = () => {
     const z = clean(zipIn.value, 5);
-    if (!/^\d{5}$/.test(z)) { zipErr.textContent = "Enter a 5-digit ZIP code, like 35801."; zipErr.hidden = false; return; }
-    if (!ZIPS[z]) { zipErr.textContent = "The pilot covers Huntsville and Madison. Try 35801, 35805, 35762 or 35758."; zipErr.hidden = false; return; }
+    if (!/^\d{5}$/.test(z)) { zipErr.textContent = tx("Enter a 5-digit ZIP code, like 35801.", "Escriba un código postal de 5 dígitos, como 35801."); zipErr.hidden = false; return; }
+    if (!ZIPS[z]) { zipErr.textContent = tx("The pilot covers Huntsville and Madison. Try 35801, 35805, 35762 or 35758.", "El piloto cubre Huntsville y Madison. Pruebe 35801, 35805, 35762 o 35758."); zipErr.hidden = false; return; }
     S.zip = z; S.aiTags = []; S.query = ""; S.aiSummary = ""; go("results", { view: "list" });
   };
   zipIn.addEventListener("keydown", e => { if (e.key === "Enter") submitZip(); });
   const askIn = el("input", { type: "text", id: "ask", maxlength: "200", placeholder: "“" + T("askPh") + "”", "aria-label": T("askHint"), autocomplete: "off" });
   askIn.addEventListener("keydown", e => { if (e.key === "Enter") runAsk(askIn.value); });
-  const examples = ["hot meal tonight near AAMU", "comida gratis para mis hijos sin identificación 35805", "wheelchair pantry open today in Madison"];
-  const quick = [["openToday", "Open today"], ["freeMeal", "Free meals"], ["noId", "No ID"], ["groceries", "Groceries"], ["kids", "Kids"]];
+  const examples = LANG === "es" ? ["comida caliente esta noche cerca de AAMU", "comida gratis para mis hijos sin identificación 35805", "despensa con silla de ruedas abierta hoy en Madison"]
+    : ["hot meal tonight near AAMU", "comida gratis para mis hijos sin identificación 35805", "wheelchair pantry open today in Madison"];
+  const quick = [["openToday", tx("Open today", "Abierto hoy")], ["freeMeal", tx("Free meals", "Comidas gratis")], ["noId", tx("No ID", "Sin identificación")], ["groceries", tx("Groceries", "Víveres")], ["kids", tx("Kids", "Niños")]];
   const items = weekItems();
   return el("div", { class: "pad" },
     el("div", { class: "apphead" },
       el("span", { class: "logo" }, ico("pin", 20, "#fff")),
       el("span", { class: "name" }, el("b", { text: "FoodLink" }), el("span", { text: "Alabama" })),
-      el("div", { class: "lang", role: "group", "aria-label": "Language" },
-        el("button", { "aria-pressed": String(LANG === "en"), onclick: () => { LANG = "en"; store("foodlink-lang", "en"); render(); }, text: "EN" }),
-        el("button", { "aria-pressed": String(LANG === "es"), onclick: () => { LANG = "es"; store("foodlink-lang", "es"); render(); }, text: "ES" }))),
+      el("button", { class: "textsize", style: "margin-left:auto", "aria-pressed": String(BIGTEXT), "aria-label": tx("Larger text", "Texto más grande"), title: tx("Larger text", "Texto más grande"), onclick: () => { BIGTEXT = !BIGTEXT; store("foodlink-bigtext", BIGTEXT); render(); }, text: "A+" }),
+      el("div", { class: "lang", style: "margin-left:6px", role: "group", "aria-label": tx("Language", "Idioma") },
+        el("button", { lang: "en", "aria-label": "English", "aria-pressed": String(LANG === "en"), onclick: () => { LANG = "en"; store("foodlink-lang", "en"); render(); announce("English"); }, text: "EN" }),
+        el("button", { lang: "es", "aria-label": "Español", "aria-pressed": String(LANG === "es"), onclick: () => { LANG = "es"; store("foodlink-lang", "es"); render(); announce("Español"); }, text: "ES" }))),
     el("div", { class: "hello" }, el("h1", { text: T("find") }), el("p", { text: T("sub") })),
     el("div", { class: "privacy" }, ico("shield", 24, "var(--green)"), el("div", {}, el("b", { text: T("privT") }), el("span", { text: T("privB") }))),
-    el("div", { class: "card zip" }, ico("search", 18, "var(--muted)"), zipIn, el("button", { class: "go", "aria-label": "Search", onclick: submitZip }, ico("arrow", 20, "#fff"))),
+    el("div", { class: "card zip" }, ico("search", 18, "var(--muted)"), zipIn, el("button", { class: "go", "aria-label": tx("Search", "Buscar"), onclick: submitZip }, ico("arrow", 20, "#fff"))),
     zipErr,
     el("button", { class: "loc", onclick: useLocation }, ico("pin", 15, "var(--green)"), T("loc"), el("span", { text: T("notStored") })),
     el("div", { class: "ask" },
       el("div", { class: "ask-head" }, ico("spark", 16, "var(--ai)"), el("b", { text: T("ask") }), el("span", { class: "ai-badge", text: "AI" }), el("span", { class: "muted", text: T("askHint") })),
       el("div", { class: "askrow" }, askIn, el("button", { class: "send", "aria-label": T("ask"), onclick: () => runAsk(askIn.value) }, ico("arrow", 17, "#fff"))),
-      el("div", { class: "examples" }, ...examples.map(x => el("button", { onclick: () => { askIn.value = x; runAsk(x); }, text: x })))),
-    el("div", { class: "chips scrollx" }, ...quick.map(([k, label]) => el("button", { class: "chip", onclick: () => { S.filters = new Set([k]); S.aiTags = []; S.query = ""; go("results", { view: "list" }); }, text: label }))),
+      el("div", { class: "examples", role: "group", "aria-label": T("try") }, ...examples.map(x => el("button", { onclick: () => { askIn.value = x; runAsk(x); }, text: x })))),
+    el("div", { class: "chips scrollx", role: "group", "aria-label": tx("Quick filters", "Filtros rápidos") }, ...quick.map(([k, label]) => el("button", { class: "chip", onclick: () => { S.filters = new Set([k]); S.aiTags = []; S.query = ""; go("results", { view: "list" }); }, text: label }))),
     el("div", { class: "sec" }, el("h2", { text: T("week") }), el("button", { class: "linkbtn", onclick: () => go("events"), text: T("seeAll") })),
     ...items.map(eventCard),
-    el("button", { class: "card orglink", onclick: () => go("org") }, ico("users", 20, "var(--green)"), el("span", { style: "flex:1" }, el("b", { text: "Food bank, church or nonprofit?" }), el("br"), el("span", { class: "muted", text: "Organizer sign-in and review" })), ico("arrow", 16, "var(--muted)"))
+    el("button", { class: "card orglink", onclick: () => go("org") }, ico("users", 20, "var(--green)"), el("span", { style: "flex:1" }, el("b", { text: tx("Food bank, church or nonprofit?", "¿Banco de comida, iglesia u organización?") }), el("br"), el("span", { class: "muted", text: tx("Organizer sign-in and review", "Acceso para organizadores y revisión") })), ico("arrow", 16, "var(--muted)"))
   );
 }
 function weekItems() {
@@ -509,43 +622,44 @@ function nextOpen(l) {
 function eventCard(l) {
   const { d, h } = nextOpen(l); const dist = hav(ZIPS[S.zip], [l.lat, l.lng]).toFixed(1);
   return el("button", { class: "card event", onclick: () => openDetail(l.id) },
-    el("div", { class: "datebox" }, el("small", { text: DAY[d.getDay()].toUpperCase() }), el("b", { text: String(d.getDate()) })),
-    el("div", { class: "ev" }, el("b", { text: l.name }), el("span", { text: `${ZIPS[l.zip] ? ZIPS[l.zip][2] : "Huntsville"} · ${dist} mi` }), el("span", {}, ico("clock", 13), `${fmtH(h[0])}–${fmtH(h[1])}`)),
-    l.org ? ico("shield", 18, "var(--green)") : ico("shieldq", 18, "var(--amber)"));
+    el("div", { class: "datebox", "aria-hidden": "true" }, el("small", { text: dayName(d.getDay()).toUpperCase() }), el("b", { text: String(d.getDate()) })),
+    el("div", { class: "ev" }, el("b", { text: l.name }), el("span", { text: `${ZIPS[l.zip] ? ZIPS[l.zip][2] : "Huntsville"} · ${dist} mi` }), el("span", {}, ico("clock", 13), `${d.toLocaleDateString(LOCALE(), { weekday: "short", month: "short", day: "numeric" })} · ${fmtH(h[0])}–${fmtH(h[1])}`)),
+    l.org ? el("span", { title: tx("Verified organizer", "Organizador verificado") }, ico("shield", 18, "var(--green)"), el("span", { class: "sr", text: tx("Verified organizer", "Organizador verificado") })) : ico("shieldq", 18, "var(--amber)"));
 }
 function useLocation() {
-  if (!navigator.geolocation) { toast("Location isn't available here. Enter your ZIP code instead."); return; }
+  if (!navigator.geolocation) { toast(tx("Location isn't available here. Enter your ZIP code instead.", "La ubicación no está disponible. Escriba su código postal.")); return; }
   navigator.geolocation.getCurrentPosition(pos => {
     const here = [pos.coords.latitude, pos.coords.longitude]; let best = "35801", bd = Infinity;
     for (const [z, c] of Object.entries(ZIPS)) { const dd = hav(here, c); if (dd < bd) { bd = dd; best = z; } }
-    if (bd > 15) { toast("You're outside the Huntsville pilot area, so we're showing downtown Huntsville."); best = "35801"; }
+    if (bd > 15) { toast(tx("You're outside the Huntsville pilot area, so we're showing downtown Huntsville.", "Está fuera del área piloto, así que mostramos el centro de Huntsville.")); best = "35801"; }
     S.zip = best; S.aiTags = []; S.query = ""; logEvent("ok", "Location used once to pick the nearest ZIP; not stored"); go("results", { view: "list" });
-  }, () => toast("Location isn't available here. Enter your ZIP code instead."), { timeout: 8000, maximumAge: 0 });
+  }, () => toast(tx("Location isn't available here. Enter your ZIP code instead.", "La ubicación no está disponible. Escriba su código postal.")), { timeout: 8000, maximumAge: 0 });
 }
 
 // ================= Results =================
 function resultsScreen() {
   const list = visible(); const center = ZIPS[S.zip];
   const top = el("div", { class: "topbar" },
-    el("button", { class: "back", "aria-label": "Back", onclick: () => go("home") }, ico("back", 22)),
-    el("div", { class: "qpill" }, S.query ? ico("spark", 16, "var(--ai)") : ico("search", 16, "var(--muted)"), el("span", { text: S.query || (S.typeOnly === "event" ? `Food events near ${S.zip}` : `ZIP ${S.zip} · ${center[2]}`) })));
+    el("button", { class: "back", "aria-label": tx("Back", "Atrás"), onclick: () => go("home") }, ico("back", 22)),
+    el("div", { class: "qpill" }, S.query ? ico("spark", 16, "var(--ai)") : ico("search", 16, "var(--muted)"), el("span", { text: S.query || (S.typeOnly === "event" ? tx(`Food events near ${S.zip}`, `Eventos de comida cerca de ${S.zip}`) : `ZIP ${S.zip} · ${center[2]}`) })));
   const understood = S.query ? el("div", { class: "understood" },
     el("div", { class: "u" }, ico("spark", 14, "var(--ai)"), T("understood")),
-    el("p", { text: S.searching ? "Reading your request…" : (S.aiSummary || "Here's what I searched for.") + " " + T("tap") + "." }),
-    el("div", { class: "chips" }, ...S.aiTags.map(t => el("button", { class: "chip ai", title: "Remove", onclick: () => { S.aiTags = S.aiTags.filter(x => x !== t); render(); } }, t.label, ico("x", 13)))),
+    el("p", { text: S.searching ? tx("Reading your request…", "Leyendo tu solicitud…") : (S.aiSummary || tx("Here's what I searched for.", "Esto es lo que busqué.")) + " " + T("tap") + "." }),
+    el("div", { class: "chips" }, ...S.aiTags.map(t => { const lbl = t.kind === "filter" ? filterLabel(t.key) : t.kind === "type" ? typeLabel(t.key) : t.label; return el("button", { class: "chip ai", title: tx("Remove", "Quitar"), "aria-label": tx("Remove filter: ", "Quitar filtro: ") + lbl, onclick: () => { S.aiTags = S.aiTags.filter(x => x !== t); render(); announce(tx("Filter removed", "Filtro quitado")); } }, lbl, ico("x", 13)); })),
     el("div", { class: "lockline" }, ico("lock", 12, "var(--green)"), T("notSaved"))) : null;
-  const filters = el("div", { class: "chips scrollx" }, ...FILTERS.map(f => el("button", { class: "chip", "aria-pressed": String(S.filters.has(f.key)), onclick: () => { S.filters.has(f.key) ? S.filters.delete(f.key) : S.filters.add(f.key); render(); }, text: f.label })));
+  const filters = el("div", { class: "chips scrollx" }, ...FILTERS.map(f => el("button", { class: "chip", "aria-pressed": String(S.filters.has(f.key)), onclick: () => { S.filters.has(f.key) ? S.filters.delete(f.key) : S.filters.add(f.key); render(); announce(T("matches")(visible().length)); }, text: filterLabel(f.key) })));
   const ids = new Set(list.map(v => v.l.id));
   const pins = allListings().map(l => ({ id: l.id, name: l.name, lat: l.lat, lng: l.lng, color: pinColor(l), dim: !ids.has(l.id) }));
   const big = S.view === "map";
+  const svgOpts = { w: 350, h: big ? 470 : 128, bounds: big ? boundsAround(center[0], center[1], .14, .62) : boundsAround(center[0], center[1], .045, 2.3), pins, me: center, big: S.selected, onPin: id => openDetail(id), labels: big };
   const map = el("div", { class: "mapbox", style: `height:${big ? 470 : 128}px` },
-    drawMap({ w: 350, h: big ? 470 : 128, bounds: big ? boundsAround(center[0], center[1], .14, .62) : boundsAround(center[0], center[1], .045, 2.3), pins, me: center, big: S.selected, onPin: id => openDetail(id), labels: big }),
-    el("div", { class: "toggle" },
-      el("button", { "aria-pressed": String(!big), onclick: () => { S.view = "list"; render(); }, text: "List" }),
-      el("button", { "aria-pressed": String(big), onclick: () => { S.view = "map"; render(); }, text: "Map" })));
-  const cards = list.length ? list.slice(0, 15).map(({ l, dist }) => resultCard(l, dist)) : [el("div", { class: "card empty", text: "No matches. Remove a tag or filter to see more places." })];
-  return el("div", { class: "pad" }, top, understood, S.query ? null : filters, map,
-    big ? null : el("div", { class: "countrow" }, el("b", { text: T("matches")(list.length) }), el("span", { class: "muted small", text: T("closest") })),
+    mapBox({ svg: svgOpts, pins, me: center, center, zoomLevel: big ? 12 : 12, zoom: big, drag: big, onPin: id => openDetail(id), fit: big && list.length > 0 }),
+    el("div", { class: "toggle", role: "group", "aria-label": tx("View", "Vista"), style: "z-index:1000" },
+      el("button", { "aria-pressed": String(!big), onclick: () => { S.view = "list"; render(); }, text: tx("List", "Lista") }),
+      el("button", { "aria-pressed": String(big), onclick: () => { S.view = "map"; render(); }, text: tx("Map", "Mapa") })));
+  const cards = list.length ? list.slice(0, 15).map(({ l, dist }) => resultCard(l, dist)) : [el("div", { class: "card empty", text: tx("No matches. Remove a tag or filter to see more places.", "Sin resultados. Quite una etiqueta o filtro para ver más lugares.") })];
+  return el("div", { class: "pad" }, el("h1", { class: "sr", text: tx("Search results", "Resultados de búsqueda") }), top, understood, S.query ? null : filters, map,
+    big ? null : el("div", { class: "countrow" }, el("h2", { style: "font-size:14px", text: T("matches")(list.length) }), el("span", { class: "muted small", text: T("closest") })),
     big ? null : el("div", { class: "list" }, ...cards));
 }
 function resultCard(l, dist) {
@@ -553,12 +667,12 @@ function resultCard(l, dist) {
   const card = el("article", { class: "card rcard", tabindex: "0", "aria-label": l.name },
     el("div", { class: "rtop" }, el("h3", { text: l.name }), el("span", { class: "badge " + fb.cls, text: fb.text })),
     el("div", { class: "meta" }, ico("clock", 13), `${dist.toFixed(1)} mi · `, el("span", { style: open ? "color:var(--green);font-weight:600" : "", text: whenText(l) })),
-    l.org ? el("div", { class: "trust ok" }, ico("shield", 14, "var(--green)"), l.approvedLive ? "Verified organizer · just approved" : "Verified organizer")
-      : el("div", { class: "trust pending" }, ico("shieldq", 14, "var(--amber)"), "Community-reported · pending review"),
-    el("div", { class: "chips" }, ...l.tags.slice(0, 3).map(t => el("span", { class: "chip tag", text: TAG_LABEL[t] }))),
+    l.org ? el("div", { class: "trust ok" }, ico("shield", 14, "var(--green)"), l.approvedLive ? tx("Verified organizer · just approved", "Organizador verificado · recién aprobado") : tx("Verified organizer", "Organizador verificado"))
+      : el("div", { class: "trust pending" }, ico("shieldq", 14, "var(--amber)"), tx("Community-reported · pending review", "Reportado por la comunidad · en revisión")),
+    el("div", { class: "chips" }, ...l.tags.slice(0, 3).map(t => el("span", { class: "chip tag", text: tagLabel(t) }))),
     el("div", { class: "ract" },
-      el("a", { class: "pill fill", href: dirUrl(l), target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, ico("nav", 14, "#fff"), T("directions")),
-      el("a", { class: "pill line", href: telUrl(l), onclick: e => e.stopPropagation() }, ico("phone", 14, "var(--green)"), T("call"))));
+      el("a", { class: "pill fill", href: dirUrl(l), target: "_blank", rel: "noopener", "aria-label": T("directions") + ": " + l.name + tx(" (opens Google Maps)", " (abre Google Maps)"), onclick: e => e.stopPropagation() }, ico("nav", 14, "#fff"), T("directions")),
+      el("a", { class: "pill line", href: telUrl(l), "aria-label": T("call") + " " + l.name, onclick: e => e.stopPropagation() }, ico("phone", 14, "var(--green)"), T("call"))));
   card.addEventListener("click", () => openDetail(l.id));
   card.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === card) openDetail(l.id); });
   return card;
@@ -571,9 +685,9 @@ function mapScreen() {
   const center = ZIPS[S.zip]; const list = visible();
   const pins = allListings().map(l => ({ id: l.id, name: l.name, lat: l.lat, lng: l.lng, color: pinColor(l) }));
   return el("div", { class: "pad" },
-    el("div", { class: "title-row" }, el("h1", { text: LANG === "es" ? "Mapa" : "Map" }), el("span", { class: "muted small", style: "margin-left:auto", text: `Near ${S.zip} · ${center[2]}` })),
-    el("div", { class: "mapbox", style: "height:470px" }, drawMap({ w: 350, h: 470, bounds: boundsAround(center[0], center[1], .17, .62), pins, me: center, onPin: id => openDetail(id) })),
-    el("p", { class: "muted small", text: "Tap a pin to open a listing. Green = verified, amber = check hours or pending review." }),
+    el("div", { class: "title-row" }, el("h1", { text: tx("Map", "Mapa") }), el("span", { class: "muted small", style: "margin-left:auto", text: tx(`Near ${S.zip} · ${center[2]}`, `Cerca de ${S.zip} · ${center[2]}`) })),
+    el("div", { class: "mapbox", style: "height:470px" }, mapBox({ svg: { w: 350, h: 470, bounds: boundsAround(center[0], center[1], .17, .62), pins, me: center, onPin: id => openDetail(id) }, pins, me: center, center, zoomLevel: 12, onPin: id => openDetail(id) })),
+    el("p", { class: "muted small", text: tx("Tap a pin to open a listing. Green = verified, amber = check hours or pending review. The closest places are listed below.", "Toque un marcador para ver el lugar. Verde = verificado, ámbar = verifique el horario o en revisión. Los lugares más cercanos aparecen abajo.") }),
     ...list.slice(0, 3).map(({ l, dist }) => resultCard(l, dist)));
 }
 
@@ -582,38 +696,38 @@ function eventsScreen() {
   const ev = allListings().filter(l => l.type === "event").sort((a, b) => (a.eventIn || 0) - (b.eventIn || 0));
   const kids = allListings().filter(l => l.type === "school");
   return el("div", { class: "pad" },
-    el("div", { class: "title-row" }, el("h1", { text: LANG === "es" ? "Eventos de comida" : "Food events" })),
-    el("p", { class: "muted", text: "One-day giveaways and mobile pantries this week. Events disappear after their date." }),
+    el("div", { class: "title-row" }, el("h1", { text: tx("Food events", "Eventos de comida") })),
+    el("p", { class: "muted", text: tx("One-day giveaways and mobile pantries this week. Events disappear after their date.", "Repartos de un día y despensas móviles esta semana. Los eventos desaparecen después de su fecha.") }),
     ...ev.map(eventCard),
-    el("div", { class: "sec" }, el("h2", { text: "Free meals for kids" })),
+    el("div", { class: "sec" }, el("h2", { text: tx("Free meals for kids", "Comidas gratis para niños") })),
     ...kids.map(eventCard));
 }
 
 // ================= Alerts tab =================
 function alertsScreen() {
-  const zip = el("input", { type: "text", id: "al-zip", inputmode: "numeric", maxlength: "5", value: S.zip });
-  const phone = el("input", { type: "tel", id: "al-phone", maxlength: "14", placeholder: "256-555-0100" });
+  const zip = el("input", { type: "text", id: "al-zip", inputmode: "numeric", maxlength: "5", value: S.zip, autocomplete: "postal-code" });
+  const phone = el("input", { type: "tel", id: "al-phone", maxlength: "14", placeholder: "256-555-0100", autocomplete: "tel" });
   const consent = el("input", { type: "checkbox", id: "al-consent" });
-  const out = el("div");
+  const out = el("div", { "aria-live": "polite" });
   const submit = () => {
     out.replaceChildren();
     const z = clean(zip.value, 5), p = clean(phone.value, 14).replace(/[^0-9]/g, "");
-    if (!ZIPS[z]) { out.append(el("p", { class: "err", text: "Enter a ZIP code in the Huntsville pilot area." })); return; }
-    if (p.length !== 10) { out.append(el("p", { class: "err", text: "Enter a 10-digit phone number." })); return; }
-    if (!consent.checked) { out.append(el("p", { class: "err", text: "Check the consent box to turn on alerts." })); return; }
-    if (!rateLimit("alert sign-up", 3, 10 * 60000)) { out.append(el("p", { class: "err", text: "Too many tries. Please wait a few minutes." })); return; }
-    logEvent("ok", `Alert opt-in demo for ZIP ${z} (phone not stored)`);
-    out.append(el("div", { class: "screenres low" }, el("b", { text: "Alerts would now be on for " + z }), el("span", { text: "This prototype doesn't send texts or save your number. In the pilot, numbers are encrypted, and replying STOP deletes yours." })));
+    if (!ZIPS[z]) { out.append(el("p", { class: "err", text: tx("Enter a ZIP code in the Huntsville pilot area.", "Escriba un código postal del área piloto de Huntsville.") })); return; }
+    if (p.length !== 10) { out.append(el("p", { class: "err", text: tx("Enter a 10-digit phone number.", "Escriba un número de teléfono de 10 dígitos.") })); return; }
+    if (!consent.checked) { out.append(el("p", { class: "err", text: tx("Check the consent box to turn on alerts.", "Marque la casilla de consentimiento para activar las alertas.") })); return; }
+    if (!rateLimit("alert sign-up", 3, 10 * 60000)) { out.append(el("p", { class: "err", text: tx("Too many tries. Please wait a few minutes.", "Demasiados intentos. Espere unos minutos.") })); return; }
+    logEvent("ok", `Alert opt-in demo for ZIP ${z} (phone not stored)`, `Demostración de alertas para ZIP ${z} (teléfono no guardado)`);
+    out.append(el("div", { class: "screenres low" }, el("b", { text: tx("Alerts would now be on for ", "Las alertas estarían activas para ") + z }), el("span", { text: tx("This prototype doesn't send texts or save your number. In the pilot, numbers are encrypted, and replying STOP deletes yours.", "Este prototipo no envía mensajes ni guarda su número. En el piloto, los números se cifran y al responder STOP se borra el suyo.") })));
   };
   return el("div", { class: "pad" },
-    el("div", { class: "title-row" }, el("h1", { text: LANG === "es" ? "Alertas por texto" : "Text alerts" })),
-    el("p", { class: "muted", text: "Get a text when a food giveaway is happening near you. Opt-in only." }),
+    el("div", { class: "title-row" }, el("h1", { text: tx("Text alerts", "Alertas por texto") })),
+    el("p", { class: "muted", text: tx("Get a text when a food giveaway is happening near you. Opt-in only.", "Reciba un mensaje cuando haya un reparto de comida cerca. Solo si usted lo pide.") }),
     el("div", { class: "card panel" },
-      el("div", { class: "field" }, el("label", { for: "al-zip", text: "ZIP code" }), zip),
-      el("div", { class: "field" }, el("label", { for: "al-phone", text: "Mobile number" }), phone),
-      el("label", { class: "check", for: "al-consent" }, consent, el("span", { text: "Text me about food events near this ZIP. I can reply STOP at any time." })),
-      el("button", { class: "pill fill", onclick: submit, text: "Turn on alerts" }), out),
-    el("div", { class: "privacy" }, ico("lock", 20, "var(--green)"), el("div", {}, el("b", { text: "Only what we need" }), el("span", { text: "A ZIP code and a phone number. No name, no account, no location history." }))));
+      el("div", { class: "field" }, el("label", { for: "al-zip", text: tx("ZIP code", "Código postal") }), zip),
+      el("div", { class: "field" }, el("label", { for: "al-phone", text: tx("Mobile number", "Número de celular") }), phone),
+      el("label", { class: "check", for: "al-consent" }, consent, el("span", { text: tx("Text me about food events near this ZIP. I can reply STOP at any time.", "Envíenme mensajes sobre eventos de comida cerca de este código postal. Puedo responder STOP en cualquier momento.") })),
+      el("button", { class: "pill fill", onclick: submit, text: tx("Turn on alerts", "Activar alertas") }), out),
+    el("div", { class: "privacy" }, ico("lock", 20, "var(--green)"), el("div", {}, el("b", { text: tx("Only what we need", "Solo lo necesario") }), el("span", { text: tx("A ZIP code and a phone number. No name, no account, no location history.", "Un código postal y un número de teléfono. Sin nombre, sin cuenta, sin historial de ubicación.") }))));
 }
 
 // ================= Detail =================
@@ -624,59 +738,61 @@ function detailScreen() {
   const mid = [(l.lat * 2 + center[0]) / 3, (l.lng * 2 + center[1]) / 3];
   const span = Math.max(.028, Math.abs(l.lat - center[0]) * 2.4, Math.abs(l.lng - center[1]) * 1.6);
   const back = S.prev && !["detail"].includes(S.prev) ? S.prev : "home";
+  const onePin = [{ id: l.id, name: l.name, lat: l.lat, lng: l.lng, color: pinColor(l) }];
   const hero = el("div", { class: "hero" },
-    drawMap({ w: 390, h: 290, bounds: boundsAround(mid[0], mid[1], span, 1.15), pins: [{ id: l.id, name: l.name, lat: l.lat, lng: l.lng, color: pinColor(l) }], me: center, big: l.id, labels: false }),
-    el("button", { class: "iconbtn b1", "aria-label": "Back", onclick: () => go(back) }, ico("back", 20)),
-    el("button", { class: "iconbtn b2", "aria-label": "Share", onclick: () => copy(`${l.name}\n${l.addr}, AL ${l.zip}\n${whenText(l)}\nFound with FoodLink`, "listing to share") }, ico("share", 18)));
+    mapBox({ svg: { w: 390, h: 290, bounds: boundsAround(mid[0], mid[1], span, 1.15), pins: onePin, me: center, big: l.id, labels: false }, pins: onePin, me: center, center: [l.lat, l.lng], big: l.id, fit: true, zoom: false }),
+    el("button", { class: "iconbtn b1", style: "z-index:1000", "aria-label": tx("Back", "Atrás"), onclick: () => go(back) }, ico("back", 20)),
+    el("button", { class: "iconbtn b2", style: "z-index:1000", "aria-label": tx("Share", "Compartir"), onclick: () => copy(`${l.name}\n${l.addr}, AL ${l.zip}\n${whenText(l)}\n${tx("Found with FoodLink", "Encontrado con FoodLink")}`, tx("listing to share", "lugar para compartir")) }, ico("share", 18)));
   const h = todayHours(l); const open = isOpenNow(l);
   const hours = el("div", { class: "hours" });
-  if (l.type === "event" && l.eventHours) hours.append(el("span", { text: "Date" }), el("span", { class: "today", text: whenText(l) }));
-  else for (let i = 0; i < 7; i++) { const hh = l.hours[i]; hours.append(el("span", { class: i === dow ? "today" : "", text: DAY[i] }), el("span", { class: i === dow ? "today" : "", text: hh ? (hh[0] === 0 && hh[1] === 24 ? "24 hours" : `${fmtH(hh[0])} – ${fmtH(hh[1])}`) : "Closed" })); }
+  if (l.type === "event" && l.eventHours) hours.append(el("span", { text: tx("Date", "Fecha") }), el("span", { class: "today", text: whenText(l) }));
+  else for (let i = 0; i < 7; i++) { const hh = l.hours[i]; hours.append(el("span", { class: i === dow ? "today" : "", text: dayName(i) }), el("span", { class: i === dow ? "today" : "", text: hh ? (hh[0] === 0 && hh[1] === 24 ? tx("24 hours", "24 horas") : `${fmtH(hh[0])} – ${fmtH(hh[1])}`) : tx("Closed", "Cerrado") })); }
   const rows = el("div", { class: "card rows" },
     el("div", { class: "row" }, el("span", { class: "sq" + (open ? " g" : "") }, ico("clock", 17)),
-      el("div", { class: "t" }, el("b", { class: open ? "open" : "", text: open ? T("openNow") : (l.type === "event" ? "Upcoming event" : h ? "Opens today" : "Closed today") }),
-        el("span", { text: l.type === "event" ? whenText(l) : h ? `Today ${h[0] === 0 && h[1] === 24 ? "24 hours" : fmtH(h[0]) + " – " + fmtH(h[1])}` : "See all hours" })),
-      el("button", { class: "linkbtn", onclick: () => { S.showHours = !S.showHours; render(); }, text: S.showHours ? "Hide" : "All hours" })),
+      el("div", { class: "t" }, el("b", { class: open ? "open" : "", text: open ? T("openNow") : (l.type === "event" ? tx("Upcoming event", "Próximo evento") : h ? tx("Opens today", "Abre hoy") : tx("Closed today", "Cerrado hoy")) }),
+        el("span", { text: l.type === "event" ? whenText(l) : h ? tx("Today ", "Hoy ") + (h[0] === 0 && h[1] === 24 ? tx("24 hours", "24 horas") : fmtH(h[0]) + " – " + fmtH(h[1])) : tx("See all hours", "Ver todo el horario") })),
+      el("button", { class: "linkbtn", "aria-expanded": String(S.showHours), onclick: () => { S.showHours = !S.showHours; render(); }, text: S.showHours ? tx("Hide", "Ocultar") : tx("All hours", "Todo el horario") })),
     S.showHours ? hours : null,
-    el("div", { class: "row" }, el("span", { class: "sq" }, ico("pin", 17, "var(--muted)")), el("div", { class: "t" }, el("b", { text: l.addr }), el("span", { text: `Huntsville area, AL ${l.zip}` }))),
-    el("div", { class: "row" }, el("span", { class: "sq" }, ico("person", 17)), el("div", { class: "t" }, el("b", { text: T("who") }), el("span", { text: l.elig }))),
-    el("div", { class: "row" }, el("span", { class: "sq" }, ico("basket", 17)), el("div", { class: "t" }, el("b", { text: T("what") }), el("span", { text: l.food }))),
-    el("div", { class: "row" }, el("span", { class: "sq" }, ico("phone", 15, "var(--muted)")), el("div", { class: "t" }, el("b", { text: l.phone }), el("span", { text: "Sample number" })), el("button", { class: "linkbtn", onclick: () => copy(l.phone), text: "Copy" })));
+    el("div", { class: "row" }, el("span", { class: "sq" }, ico("pin", 17, "var(--muted)")), el("div", { class: "t" }, el("b", { text: l.addr }), el("span", { text: tx(`Huntsville area, AL ${l.zip}`, `Área de Huntsville, AL ${l.zip}`) }))),
+    el("div", { class: "row" }, el("span", { class: "sq" }, ico("person", 17)), el("div", { class: "t" }, el("b", { text: T("who") }), el("span", { text: eligOf(l) }))),
+    el("div", { class: "row" }, el("span", { class: "sq" }, ico("basket", 17)), el("div", { class: "t" }, el("b", { text: T("what") }), el("span", { text: foodOf(l) }))),
+    el("div", { class: "row" }, el("span", { class: "sq" }, ico("phone", 15, "var(--muted)")), el("div", { class: "t" }, el("b", { text: l.phone }), el("span", { text: tx("Sample number", "Número de ejemplo") })), el("button", { class: "linkbtn", "aria-label": tx("Copy phone number", "Copiar número"), onclick: () => copy(l.phone), text: tx("Copy", "Copiar") })));
   const fb2 = el("div", { class: "card fb" },
     el("h3", { text: T("gotFood") }), el("p", { class: "muted small", text: T("keepsAccurate") }),
-    el("div", { class: "chips" }, el("button", { class: "okchip", onclick: () => confirmVisit(l) }, ico("check", 14), T("yes")), el("button", { class: "badchip", onclick: () => { S.reporting = S.reporting === l.id ? null : l.id; render(); }, text: T("report") })),
+    el("div", { class: "chips" }, el("button", { class: "okchip", onclick: () => confirmVisit(l) }, ico("check", 14), T("yes")), el("button", { class: "badchip", "aria-expanded": String(S.reporting === l.id), onclick: () => { S.reporting = S.reporting === l.id ? null : l.id; render(); }, text: T("report") })),
     S.reporting === l.id ? reportForm(l) : null,
-    el("p", { class: "muted small", text: `Freshness score ${freshness(l)}/100 · ${openReports(l.id)} open report${openReports(l.id) === 1 ? "" : "s"}` }));
-  const upd = l.verifiedAt ? "Approved by a reviewer today" : daysSince(l) === 0 ? "Updated by organizer today" : `Verified ${daysSince(l)} day${daysSince(l) === 1 ? "" : "s"} ago`;
+    el("p", { class: "muted small", text: tx(`Freshness score ${freshness(l)}/100 · ${openReports(l.id)} open report${openReports(l.id) === 1 ? "" : "s"}`, `Puntaje de actualidad ${freshness(l)}/100 · ${openReports(l.id)} reporte${openReports(l.id) === 1 ? "" : "s"} abierto${openReports(l.id) === 1 ? "" : "s"}`) }));
+  const upd = l.verifiedAt ? tx("Approved by a reviewer today", "Aprobado por un revisor hoy") : daysSince(l) === 0 ? tx("Updated by organizer today", "Actualizado por el organizador hoy") : tx(`Verified ${daysSince(l)} day${daysSince(l) === 1 ? "" : "s"} ago`, `Verificado hace ${daysSince(l)} día${daysSince(l) === 1 ? "" : "s"}`);
   const sheet = el("div", { class: "sheet" }, el("div", { class: "grab" }),
-    el("div", {}, el("h1", { text: l.name }), el("p", { class: "muted small", style: "margin-top:2px", text: `${TYPE_LABEL[l.type]} · ${dist.toFixed(1)} mi away` })),
+    el("div", {}, el("h1", { text: l.name }), el("p", { class: "muted small", style: "margin-top:2px", text: `${typeLabel(l.type)} · ${dist.toFixed(1)} ${tx("mi away", "mi de distancia")}` })),
     el("div", { class: "chips", style: "align-items:center" }, el("span", { class: "badge " + fb.cls, text: fb.text }),
-      l.org ? el("span", { class: "trust ok" }, ico("shield", 14, "var(--green)"), "Verified organizer") : el("span", { class: "trust pending" }, ico("shieldq", 14, "var(--amber)"), "Pending review")),
+      l.org ? el("span", { class: "trust ok" }, ico("shield", 14, "var(--green)"), tx("Verified organizer", "Organizador verificado")) : el("span", { class: "trust pending" }, ico("shieldq", 14, "var(--amber)"), tx("Pending review", "En revisión"))),
     rows,
-    el("div", { class: "bigbtns" }, el("a", { class: "pill fill", href: dirUrl(l), target: "_blank", rel: "noopener" }, ico("nav", 16, "#fff"), T("directions")), el("a", { class: "pill line", href: telUrl(l) }, ico("phone", 16, "var(--green)"), T("call"))),
+    el("div", { class: "bigbtns" }, el("a", { class: "pill fill", href: dirUrl(l), target: "_blank", rel: "noopener", "aria-label": T("directions") + tx(" (opens Google Maps)", " (abre Google Maps)") }, ico("nav", 16, "#fff"), T("directions")), el("a", { class: "pill line", href: telUrl(l) }, ico("phone", 16, "var(--green)"), T("call"))),
     fb2,
-    el("p", { class: "foot" }, upd, el("br"), `Confirmed by ${confirmCount(l.id)} visitor${confirmCount(l.id) === 1 ? "" : "s"}`, el("br"), "Sample listing · address, phone and hours are fictional"));
+    el("p", { class: "foot" }, upd, el("br"), tx(`Confirmed by ${confirmCount(l.id)} visitor${confirmCount(l.id) === 1 ? "" : "s"}`, `Confirmado por ${confirmCount(l.id)} visitante${confirmCount(l.id) === 1 ? "" : "s"}`), el("br"), tx("Sample listing · address, phone and hours are fictional", "Lugar de ejemplo · la dirección, el teléfono y el horario son ficticios")));
   return el("div", {}, hero, sheet);
 }
 async function confirmVisit(l) {
-  if (!rateLimit("confirmation", 5, 10 * 60000)) { toast("Thanks! You've confirmed several places already. Try again later."); return; }
+  if (!rateLimit("confirmation", 5, 10 * 60000)) { toast(tx("Thanks! You've confirmed several places already. Try again later.", "¡Gracias! Ya confirmó varios lugares. Intente más tarde.")); return; }
   const doc = { listingId: l.id, at: Date.now() };
   if (db) { try { await db.collection("confirmations").add(doc); } catch (e) { S.confirms.push(doc); } } else S.confirms.push(doc);
-  logEvent("ok", `Visitor confirmed ${l.name} (no personal data stored)`);
-  toast("Thank you. This listing's freshness score went up."); render();
+  logEvent("ok", `Visitor confirmed ${l.name} (no personal data stored)`, `Visitante confirmó ${l.name} (sin datos personales)`);
+  toast(tx("Thank you. This listing's freshness score went up.", "Gracias. El puntaje de actualidad de este lugar subió.")); render();
 }
 function reportForm(l) {
-  const reason = el("select", { id: "rep-reason", "aria-label": "What's wrong?" }, ...["Closed or moved", "Hours are wrong", "Ran out of food", "Asked me to pay", "Other"].map(r => el("option", { text: r })));
-  const note = el("textarea", { id: "rep-note", maxlength: "200", placeholder: "Optional: what happened?", "aria-label": "Details" });
-  const err = el("p", { class: "err", hidden: true });
+  const reasons = [["Closed or moved", "Cerrado o se mudó"], ["Hours are wrong", "El horario está mal"], ["Ran out of food", "Se acabó la comida"], ["Asked me to pay", "Me pidieron pagar"], ["Other", "Otro"]];
+  const reason = el("select", { id: "rep-reason", "aria-label": tx("What's wrong?", "¿Qué pasó?") }, ...reasons.map(([en, es]) => el("option", { value: en, text: tx(en, es) })));
+  const note = el("textarea", { id: "rep-note", maxlength: "200", placeholder: tx("Optional: what happened?", "Opcional: ¿qué pasó?"), "aria-label": tx("Details", "Detalles") });
+  const err = el("p", { class: "err", hidden: true, role: "alert" });
   return el("div", { style: "display:flex; flex-direction:column; gap:8px" }, reason, note, err,
     el("button", { class: "pill red", onclick: async () => {
-      if (looksLikeCode(note.value)) { err.textContent = "Remove links or code-like text and try again."; err.hidden = false; logEvent("warn", "Blocked code-like text in a problem report"); return; }
-      if (!rateLimit("report", 3, 10 * 60000)) { err.textContent = "Too many reports. Please wait a few minutes."; err.hidden = false; return; }
+      if (looksLikeCode(note.value)) { err.textContent = tx("Remove links or code-like text and try again.", "Quite enlaces o texto que parezca código e intente de nuevo."); err.hidden = false; logEvent("warn", "Blocked code-like text in a problem report", "Se bloqueó texto que parece código en un reporte"); return; }
+      if (!rateLimit("report", 3, 10 * 60000)) { err.textContent = tx("Too many reports. Please wait a few minutes.", "Demasiados reportes. Espere unos minutos."); err.hidden = false; return; }
       const doc = { listingId: l.id, listingName: l.name, reason: reason.value, note: clean(note.value, 200), status: "open", at: Date.now() };
       if (db) { try { await db.collection("reports").add(doc); } catch (e) { S.reports.push(doc); } } else S.reports.push(doc);
-      logEvent("ok", `Problem report filed for ${l.name}: ${reason.value}`); S.reporting = null; toast("Report sent to a human reviewer. Thank you."); render();
-    } }, "Send report"));
+      logEvent("ok", `Problem report filed for ${l.name}: ${reason.value}`, `Reporte de problema para ${l.name}: ${reason.selectedOptions[0] ? reason.selectedOptions[0].text : reason.value}`); S.reporting = null; toast(tx("Report sent to a human reviewer. Thank you.", "Reporte enviado a un revisor. Gracias.")); render();
+    } }, tx("Send report", "Enviar reporte")));
 }
 
 // ================= Organizer + review =================
@@ -684,86 +800,96 @@ function orgScreen() {
   const idIn = el("input", { type: "text", id: "org-id", maxlength: "40", autocomplete: "off", value: "manna-house" });
   const pwIn = el("input", { type: "password", id: "org-pw", maxlength: "64", autocomplete: "off" });
   const codeIn = el("input", { type: "text", id: "org-code", inputmode: "numeric", maxlength: "6", autocomplete: "off" });
-  const lerr = el("p", { class: "err", hidden: true });
+  const lerr = el("p", { class: "err", hidden: true, role: "alert" });
   const login = el("form", { novalidate: true, style: "display:flex; flex-direction:column; gap:8px" },
-    el("div", { class: "field" }, el("label", { for: "org-id", text: "Organization ID" }), idIn),
-    el("div", { class: "field" }, el("label", { for: "org-pw", text: "Password" }), pwIn),
-    el("div", { class: "field" }, el("label", { for: "org-code", text: "6-digit code" }), codeIn),
-    el("button", { class: "pill fill", type: "submit", text: "Sign in" }), lerr);
+    el("div", { class: "field" }, el("label", { for: "org-id", text: tx("Organization ID", "ID de la organización") }), idIn),
+    el("div", { class: "field" }, el("label", { for: "org-pw", text: tx("Password", "Contraseña") }), pwIn),
+    el("div", { class: "field" }, el("label", { for: "org-code", text: tx("6-digit code", "Código de 6 dígitos") }), codeIn),
+    el("button", { class: "pill fill", type: "submit", text: tx("Sign in", "Entrar") }), lerr);
   login.addEventListener("submit", e => {
     e.preventDefault();
-    if (Date.now() < S.lockUntil) { lerr.textContent = `Locked. Try again in ${Math.ceil((S.lockUntil - Date.now()) / 1000)} s.`; lerr.hidden = false; return; }
+    if (Date.now() < S.lockUntil) { lerr.textContent = tx(`Locked. Try again in ${Math.ceil((S.lockUntil - Date.now()) / 1000)} s.`, `Bloqueado. Intente de nuevo en ${Math.ceil((S.lockUntil - Date.now()) / 1000)} s.`); lerr.hidden = false; return; }
     const id = clean(idIn.value, 40).toLowerCase(), pw = pwIn.value, code = clean(codeIn.value, 6);
-    if (looksLikeCode(id)) { logEvent("warn", "Blocked code-like text in sign-in (possible injection attempt)"); lerr.textContent = "Organization ID can only use letters, numbers and dashes."; lerr.hidden = false; return; }
+    if (looksLikeCode(id)) { logEvent("warn", "Blocked code-like text in sign-in (possible injection attempt)", "Se bloqueó texto que parece código al iniciar sesión (posible inyección)"); lerr.textContent = tx("Organization ID can only use letters, numbers and dashes.", "El ID solo puede tener letras, números y guiones."); lerr.hidden = false; return; }
     const ok = code === totpFor(slotNow()) || code === totpFor(slotNow() - 1);
-    if (DEMO_ORGS[id] && pw === DEMO_PW && ok) { S.org = { id, name: DEMO_ORGS[id] }; S.attempts = 0; logEvent("ok", `Organizer signed in with password + 2FA: ${S.org.name}`); toast("Signed in as " + S.org.name); render(); }
+    if (DEMO_ORGS[id] && pw === DEMO_PW && ok) { S.org = { id, name: DEMO_ORGS[id] }; S.attempts = 0; logEvent("ok", `Organizer signed in with password + 2FA: ${S.org.name}`, `Organizador entró con contraseña + 2FA: ${S.org.name}`); toast(tx("Signed in as ", "Sesión iniciada como ") + S.org.name); render(); }
     else {
-      S.attempts++; const which = !DEMO_ORGS[id] || pw !== DEMO_PW ? "wrong ID or password" : "wrong or expired 6-digit code";
-      logEvent("warn", `Failed sign-in for "${id || "(blank)"}": ${which} (attempt ${S.attempts}/5)`);
-      if (S.attempts >= 5) { S.lockUntil = Date.now() + 60000; S.attempts = 0; logEvent("warn", "Sign-in locked for 60 s after 5 failed attempts"); }
-      lerr.textContent = "Sign-in failed: " + which + "."; lerr.hidden = false;
+      S.attempts++; const badPw = !DEMO_ORGS[id] || pw !== DEMO_PW; const which = badPw ? "wrong ID or password" : "wrong or expired 6-digit code";
+      logEvent("warn", `Failed sign-in for "${id || "(blank)"}": ${which} (attempt ${S.attempts}/5)`, `Intento fallido para "${id || "(vacío)"}": ${badPw ? "ID o contraseña incorrectos" : "código incorrecto o vencido"} (intento ${S.attempts}/5)`);
+      if (S.attempts >= 5) { S.lockUntil = Date.now() + 60000; S.attempts = 0; logEvent("warn", "Sign-in locked for 60 s after 5 failed attempts", "Acceso bloqueado 60 s tras 5 intentos fallidos"); }
+      lerr.textContent = tx("Sign-in failed: " + which + ".", "No se pudo entrar: " + (badPw ? "ID o contraseña incorrectos" : "código de 6 dígitos incorrecto o vencido") + "."); lerr.hidden = false;
     }
   });
   const pending = S.submissions.filter(s => s.status === "pending").length + S.reports.filter(r => r.status === "open").length;
-  const auth = el("div", { class: "auth", "aria-live": "polite" }, el("span", { class: "small", text: "Demo authenticator (the organizer's phone)" }),
+  const auth = el("div", { class: "auth" }, el("span", { class: "small", text: tx("Demo authenticator (the organizer's phone)", "Autenticador de demostración (el teléfono del organizador)") }),
     el("span", { class: "code", id: "totp", text: totpFor(slotNow()) }), el("div", { class: "bar" }, el("i", { id: "totp-bar", style: `width:${(30 - (Math.floor(Date.now() / 1000) % 30)) / 30 * 100}%` })),
-    el("span", { class: "small" }, "Password: ", el("b", { style: "color:#fff", text: DEMO_PW }), " · new code every 30 s · 5 wrong tries locks for 60 s"));
+    el("span", { class: "small" }, tx("Password: ", "Contraseña: "), el("b", { style: "color:#fff", text: DEMO_PW }), tx(" · new code every 30 s · 5 wrong tries locks for 60 s", " · código nuevo cada 30 s · 5 intentos fallidos bloquean 60 s")));
   const F = {};
   const fld = (id, label, a = {}) => { F[id] = a.options ? el("select", { id }, ...a.options.map(([v, t]) => el("option", { value: v, text: t }))) : a.area ? el("textarea", { id, maxlength: a.max }) : el("input", { type: "text", id, maxlength: a.max, placeholder: a.ph }); return el("div", { class: "field" }, el("label", { for: id, text: label }), F[id]); };
-  const out = el("div");
+  const out = el("div", { "aria-live": "polite" });
   const form = el("form", { novalidate: true, style: "display:flex; flex-direction:column; gap:8px" },
-    fld("f-name", "Name", { max: 80 }), fld("f-type", "Type", { options: [["pantry","Food pantry"],["meal","Free meal"],["event","Food giveaway"],["school","Kids' meals"]] }),
-    fld("f-zip", "ZIP", { max: 5 }), fld("f-addr", "Street address", { max: 100 }), fld("f-hours", "Hours", { max: 60, ph: "Sat 9 AM–12 PM" }), fld("f-phone", "Phone", { max: 20, ph: "256-555-0100" }),
-    fld("f-elig", "Who can come", { max: 120 }), fld("f-desc", "Food offered and notes", { area: true, max: 300 }),
-    el("div", { class: "chips" }, el("button", { class: "pill ghost", type: "button", id: "f-fill", onclick: () => fill(F, false), text: "Fill good example" }), el("button", { class: "pill ghost", type: "button", id: "f-scam", onclick: () => fill(F, true), text: "Fill scam example" })),
-    el("button", { class: "pill fill", type: "submit", id: "f-submit", text: "Screen and submit" }), out);
+    fld("f-name", tx("Name", "Nombre"), { max: 80 }), fld("f-type", tx("Type", "Tipo"), { options: Object.keys(TYPES).map(k => [k, typeLabel(k)]) }),
+    fld("f-zip", tx("ZIP", "Código postal"), { max: 5 }), fld("f-addr", tx("Street address", "Dirección"), { max: 100 }), fld("f-hours", tx("Hours", "Horario"), { max: 60, ph: tx("Sat 9 AM–12 PM", "Sáb 9 AM–12 PM") }), fld("f-phone", tx("Phone", "Teléfono"), { max: 20, ph: "256-555-0100" }),
+    fld("f-elig", tx("Who can come", "Quién puede ir"), { max: 120 }), fld("f-desc", tx("Food offered and notes", "Comida que ofrecen y notas"), { area: true, max: 300 }),
+    el("div", { class: "chips" }, el("button", { class: "pill ghost", type: "button", id: "f-fill", onclick: () => fill(F, false), text: tx("Fill good example", "Llenar ejemplo real") }), el("button", { class: "pill ghost", type: "button", id: "f-scam", onclick: () => fill(F, true), text: tx("Fill scam example", "Llenar ejemplo de estafa") })),
+    el("button", { class: "pill fill", type: "submit", id: "f-submit", text: tx("Screen and submit", "Revisar y enviar") }), out);
   form.addEventListener("submit", e => { e.preventDefault(); submitListing(F, out, $("#f-submit")); });
   return el("div", { class: "pad" },
-    el("div", { class: "topbar" }, el("button", { class: "back", "aria-label": "Back", onclick: () => go("home") }, ico("back", 22)), el("div", { class: "title-row", style: "padding:0" }, el("h1", { text: "For organizers" }))),
-    el("button", { class: "card orglink", onclick: () => go("review") }, ico("review", 20, "var(--green)"), el("span", { style: "flex:1" }, el("b", { text: "Review queue and security log" }), el("br"), el("span", { class: "muted", text: pending ? `${pending} item${pending === 1 ? "" : "s"} waiting` : "Nothing waiting" })), ico("arrow", 16, "var(--muted)")),
-    el("div", { class: "card panel" }, el("h2", { text: S.org ? "Signed in as " + S.org.name : "Sign in" }),
-      S.org ? el("button", { class: "linkbtn", style: "align-self:flex-start", onclick: () => { logEvent("ok", "Organizer signed out"); S.org = null; render(); }, text: "Sign out" }) : el("p", { class: "muted small", text: "Verified organizations only. You need your password and a 6-digit code." }),
+    el("div", { class: "topbar" }, el("button", { class: "back", "aria-label": tx("Back", "Atrás"), onclick: () => go("home") }, ico("back", 22)), el("div", { class: "title-row", style: "padding:0" }, el("h1", { text: tx("For organizers", "Para organizadores") }))),
+    el("button", { class: "card orglink", onclick: () => go("review") }, ico("review", 20, "var(--green)"), el("span", { style: "flex:1" }, el("b", { text: tx("Review queue and security log", "Revisión y registro de seguridad") }), el("br"), el("span", { class: "muted", text: pending ? tx(`${pending} item${pending === 1 ? "" : "s"} waiting`, `${pending} pendiente${pending === 1 ? "" : "s"}`) : tx("Nothing waiting", "Nada pendiente") })), ico("arrow", 16, "var(--muted)")),
+    el("div", { class: "card panel" }, el("h2", { text: S.org ? tx("Signed in as ", "Sesión iniciada como ") + S.org.name : tx("Sign in", "Iniciar sesión") }),
+      S.org ? el("button", { class: "linkbtn", style: "align-self:flex-start", onclick: () => { logEvent("ok", "Organizer signed out", "El organizador cerró sesión"); S.org = null; render(); }, text: tx("Sign out", "Cerrar sesión") }) : el("p", { class: "muted small", text: tx("Verified organizations only. You need your password and a 6-digit code.", "Solo organizaciones verificadas. Necesita su contraseña y un código de 6 dígitos.") }),
       S.org ? null : login, auth),
-    S.org ? el("div", { class: "card panel" }, el("h2", { text: "Submit a listing" }), el("p", { class: "muted small", text: "AI and rule checks screen it, then a person approves it before anyone sees it." }), form) : null);
+    S.org ? el("div", { class: "card panel" }, el("h2", { text: tx("Submit a listing", "Publicar un lugar") }), el("p", { class: "muted small", text: tx("AI and rule checks screen it, then a person approves it before anyone sees it.", "La IA y reglas automáticas lo revisan; luego una persona lo aprueba antes de que alguien lo vea.") }), form) : null);
 }
 function reviewScreen() {
   const pend = S.submissions.filter(s => s.status === "pending").sort((a, b) => b.at - a.at);
   const reps = S.reports.filter(r => r.status === "open").sort((a, b) => b.at - a.at);
   const q = [];
-  if (!pend.length && !reps.length) q.push(el("div", { class: "card empty", text: "Nothing to review. Submit a listing or report a problem on any listing." }));
+  if (!pend.length && !reps.length) q.push(el("div", { class: "card empty", text: tx("Nothing to review. Submit a listing or report a problem on any listing.", "Nada que revisar. Publique un lugar o reporte un problema en cualquier lugar.") }));
   for (const s of pend) q.push(el("div", { class: "card panel" },
-    el("div", { class: "rtop" }, el("h3", { style: "font-size:14px", text: s.name }), el("span", { class: "badge " + (s.risk === "high" ? "b-red" : s.risk === "medium" ? "b-amber" : "b-green"), text: s.risk + " risk" })),
-    el("span", { class: "muted small", text: `${TYPE_LABEL[s.type] || s.type} · ${s.addr}, ${s.zip} · from ${s.org}` }), screenCard(s, false),
-    canReview ? el("div", { class: "ract" }, el("button", { class: "pill fill", onclick: () => decide(s, true), text: "Approve" }), el("button", { class: "pill ghost", onclick: () => decide(s, false), text: "Reject" })) : el("span", { class: "muted small", text: "Only editors can approve." })));
+    el("div", { class: "rtop" }, el("h3", { style: "font-size:14px", text: s.name }), el("span", { class: "badge " + (s.risk === "high" ? "b-red" : s.risk === "medium" ? "b-amber" : "b-green"), text: riskLabel(s.risk) })),
+    el("span", { class: "muted small", text: `${typeLabel(s.type)} · ${s.addr}, ${s.zip} · ${tx("from", "de")} ${s.org}` }), screenCard(s, false),
+    canReview ? el("div", { class: "ract" }, el("button", { class: "pill fill", "aria-label": tx("Approve ", "Aprobar ") + s.name, onclick: () => decide(s, true), text: tx("Approve", "Aprobar") }), el("button", { class: "pill ghost", "aria-label": tx("Reject ", "Rechazar ") + s.name, onclick: () => decide(s, false), text: tx("Reject", "Rechazar") })) : el("span", { class: "muted small", text: tx("Only editors can approve.", "Solo los editores pueden aprobar.") })));
   for (const r of reps) q.push(el("div", { class: "card panel" },
-    el("div", { class: "rtop" }, el("h3", { style: "font-size:14px", text: "Report: " + r.listingName }), el("span", { class: "badge b-red", text: r.reason })),
+    el("div", { class: "rtop" }, el("h3", { style: "font-size:14px", text: tx("Report: ", "Reporte: ") + r.listingName }), el("span", { class: "badge b-red", text: r.reason })),
     r.note ? el("span", { class: "small", text: "“" + r.note + "”" }) : null,
-    canReview ? el("button", { class: "pill line", onclick: () => resolveReport(r), text: "Mark resolved" }) : null));
+    canReview ? el("button", { class: "pill line", onclick: () => resolveReport(r), text: tx("Mark resolved", "Marcar resuelto") }) : null));
   return el("div", { class: "pad" },
-    el("div", { class: "topbar" }, el("button", { class: "back", "aria-label": "Back", onclick: () => go("org") }, ico("back", 22)), el("div", { class: "title-row", style: "padding:0" }, el("h1", { text: "Review and security" }))),
-    el("div", { class: "sec" }, el("h2", { text: "Review queue" })), ...q,
-    el("div", { class: "sec" }, el("h2", { text: "Security log" })),
-    el("div", { class: "card panel" }, el("div", { class: "log" }, ...(S.log.length ? S.log.map(e => el("div", { class: e.kind, text: `${e.t}  ${e.msg}` })) : [el("div", { text: "No events yet. Try a wrong 6-digit code or the scam example." })]))));
+    el("div", { class: "topbar" }, el("button", { class: "back", "aria-label": tx("Back", "Atrás"), onclick: () => go("org") }, ico("back", 22)), el("div", { class: "title-row", style: "padding:0" }, el("h1", { text: tx("Review and security", "Revisión y seguridad") }))),
+    el("div", { class: "sec" }, el("h2", { text: tx("Review queue", "Cola de revisión") })), ...q,
+    el("div", { class: "sec" }, el("h2", { text: tx("Security log", "Registro de seguridad") })),
+    el("div", { class: "card panel" }, el("div", { class: "log", role: "log" }, ...(S.log.length ? S.log.map(e => el("div", { class: e.kind, text: `${e.t}  ${LANG === "es" ? e.es : e.msg}` })) : [el("div", { text: tx("No events yet. Try a wrong 6-digit code or the scam example.", "Aún no hay eventos. Pruebe un código incorrecto o el ejemplo de estafa.") })]))));
 }
 
 // ---------- AI search ----------
 const ALLOWED = { filters: ["openToday","openNow","freeMeal","groceries","noId","kids","wheelchair"], types: ["pantry","meal","event","school"] };
-const PLACE_ZIP = { "aamu": "35762", "alabama a&m": "35762", "normal": "35762", "madison": "35758", "downtown": "35801", "five points": "35801", "west huntsville": "35805", "south huntsville": "35802", "north huntsville": "35810", "research park": "35806" };
+const PLACE_ZIP = [["alabama a&m", "35762"], ["aamu", "35762"], ["normal", "35762"], ["north madison", "35757"], ["madison", "35758"], ["downtown", "35801"], ["five points", "35801"],
+  ["el centro", "35801"], ["centro de huntsville", "35801"], ["centro", "35801"], ["west huntsville", "35805"], ["oeste de huntsville", "35805"], ["south huntsville", "35802"], ["sur de huntsville", "35802"],
+  ["north huntsville", "35810"], ["norte de huntsville", "35810"], ["northeast huntsville", "35811"], ["research park", "35806"], ["jones valley", "35803"], ["lincoln", "35816"], ["holmes", "35816"]];
+// Whole-word matching. A term ending in "*" also matches longer words that start with it (grocer* → groceries).
+const W_CACHE = {};
+function wordRe(term) {
+  if (W_CACHE[term]) return W_CACHE[term];
+  const prefix = term.endsWith("*"); const t = (prefix ? term.slice(0, -1) : term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return (W_CACHE[term] = new RegExp("(?<![\\p{L}\\p{N}])" + t + (prefix ? "" : "(?![\\p{L}\\p{N}])"), "iu"));
+}
 function keywordParse(q) {
   const s = q.toLowerCase(); const out = { zip: null, filters: [], types: [], summary: "" };
   const m = s.match(/\b(35\d{3})\b/); if (m && ZIPS[m[1]]) out.zip = m[1];
-  if (!out.zip) for (const [k, z] of Object.entries(PLACE_ZIP)) if (s.includes(k)) { out.zip = z; break; }
-  const has = (...w) => w.some(x => s.includes(x));
-  if (has("meal","lunch","dinner","breakfast","supper","hot food","eat","comida caliente","almuerzo","cena","desayuno")) out.filters.push("freeMeal");
-  if (has("grocer","pantry","food box","produce","canned","despensa","víveres","viveres","comestibles")) out.filters.push("groceries");
-  if (has("no id","without id","no identification","sin identificación","sin identificacion","sin id")) out.filters.push("noId");
-  if (has("kid","child","family","families","baby","niño","nino","hijos","familia")) out.filters.push("kids");
-  if (has("wheelchair","accessible","disab","silla de ruedas")) out.filters.push("wheelchair");
-  if (has("right now","now","ahora")) out.filters.push("openNow"); else if (has("today","tonight","hoy","esta noche")) out.filters.push("openToday");
-  if (has("summer meal","school","escuela")) out.types.push("school");
-  if (has("event","giveaway","mobile pantry","distribution","evento")) out.types.push("event");
-  const parts = out.filters.map(f => (FILTERS.find(x => x.key === f) || {}).label).filter(Boolean);
-  out.summary = parts.length ? parts.join(", ") + (out.zip ? ` near ${out.zip}` : "") + "." : "Showing everything nearby.";
+  const has = (...w) => w.some(x => wordRe(x).test(s));
+  if (!out.zip) for (const [k, z] of PLACE_ZIP) if (has(k)) { out.zip = z; break; }
+  if (has("meal*", "lunch*", "dinner*", "breakfast*", "supper*", "hot food", "eat", "comida caliente", "comidas calientes", "almuerzo*", "cena", "cenas", "desayuno*")) out.filters.push("freeMeal");
+  if (has("grocer*", "pantry", "pantries", "food box*", "produce", "canned", "despensa*", "víveres", "viveres", "comestibles", "mercado")) out.filters.push("groceries");
+  if (has("no id", "without id", "without an id", "no identification", "sin identificación", "sin identificacion", "sin id", "sin documentos")) out.filters.push("noId");
+  if (has("kid*", "child*", "family", "families", "baby", "babies", "toddler*", "teen*", "niño*", "nino*", "niña*", "nina*", "hijo*", "hija*", "familia*", "bebé*", "bebe*", "bebés")) out.filters.push("kids");
+  if (has("wheelchair*", "accessible", "disab*", "silla de ruedas", "accesible")) out.filters.push("wheelchair");
+  if (has("right now", "now", "open now", "ahora", "ahorita", "ya mismo")) out.filters.push("openNow");
+  else if (has("today", "tonight", "hoy", "esta noche")) out.filters.push("openToday");
+  if (has("summer meal*", "school*", "escuela*")) out.types.push("school");
+  if (has("event*", "giveaway*", "mobile pantry", "distribution*", "evento*", "reparto*", "distribución")) out.types.push("event");
+  const parts = out.filters.map(filterLabel);
+  out.summary = parts.length ? parts.join(", ") + (out.zip ? tx(` near ${out.zip}`, ` cerca de ${out.zip}`) : "") + "." : tx("Showing everything nearby.", "Mostrando todo lo cercano.");
   return out;
 }
 async function aiParse(q) {
@@ -784,18 +910,18 @@ Request: """${q.replace(/"""/g, "")}"""`;
     return { ...keywordParse(q), mode: "keyword" };
   }
 }
-function aiModeText() { return sample ? "Powered by Claude · nothing saved" : T("askHint"); }
+function aiModeText() { return sample ? tx("Powered by Claude · nothing saved", "Con Claude · no se guarda nada") : T("askHint"); }
 async function runAsk(q) {
   q = clean(q, 200); if (!q) return;
-  if (looksLikeCode(q)) { logEvent("warn", "Blocked code-like text in a search"); toast("Please describe what you need in plain words."); return; }
-  if (!rateLimit("AI search", 10, 60000)) { toast("Too many searches in a minute. Please wait a moment."); return; }
+  if (looksLikeCode(q)) { logEvent("warn", "Blocked code-like text in a search", "Se bloqueó texto que parece código en una búsqueda"); toast(tx("Please describe what you need in plain words.", "Describa lo que necesita con palabras sencillas.")); return; }
+  if (!rateLimit("AI search", 10, 60000)) { toast(tx("Too many searches in a minute. Please wait a moment.", "Demasiadas búsquedas en un minuto. Espere un momento.")); return; }
   S.query = q; S.searching = true; S.aiTags = []; S.filters = new Set(); go("results", { view: "list" });
   const r = await aiParse(q);
   S.searching = false; S.aiMode = r.mode; S.aiSummary = r.summary;
   if (r.zip) S.zip = r.zip;
-  S.aiTags = [...r.filters.map(k => ({ kind: "filter", key: k, label: (FILTERS.find(f => f.key === k) || {}).label || k })), ...r.types.map(k => ({ kind: "type", key: k, label: TYPE_LABEL[k] }))];
+  S.aiTags = [...r.filters.map(k => ({ kind: "filter", key: k, label: filterLabel(k) })), ...r.types.map(k => ({ kind: "type", key: k, label: typeLabel(k) }))];
   if (r.zip) S.aiTags.unshift({ kind: "zip", key: r.zip, label: r.zip });
-  render();
+  render(); announce(T("matches")(visible().length));
 }
 
 // ---------- Organizers ----------
@@ -812,14 +938,14 @@ function fill(F, scam) {
 }
 function ruleScreen(f) {
   const flags = []; const text = Object.values(f).join(" ").toLowerCase();
-  for (const [k, v] of Object.entries(f)) if (looksLikeCode(v)) flags.push(`Code-like content in "${k}" (possible injection attack), removed`);
-  if (/(gift ?card|wire|processing fee|\$\s?\d+.*fee|pay\b|ssn|social security|bank (info|account)|routing|cash app|venmo)/.test(text)) flags.push("Asks people for money or personal financial info (food help must be free)");
-  if (!/^\d{3}-?\d{3}-?\d{4}$/.test(f.phone.replace(/[()\s.]/g, ""))) flags.push("Phone number is not a valid 10-digit number");
-  if (!ZIPS[f.zip]) flags.push("ZIP code is outside the Huntsville / Madison pilot area");
+  for (const [k, v] of Object.entries(f)) if (looksLikeCode(v)) flags.push(tx(`Code-like content in "${k}" (possible injection attack), removed`, `Contenido que parece código en "${k}" (posible ataque de inyección), eliminado`));
+  if (/(gift ?card|wire|processing fee|\$\s?\d+.*fee|pay\b|ssn|social security|bank (info|account)|routing|cash app|venmo)/.test(text)) flags.push(tx("Asks people for money or personal financial info (food help must be free)", "Pide dinero o datos financieros personales (la ayuda con comida debe ser gratis)"));
+  if (!/^\d{3}-?\d{3}-?\d{4}$/.test(f.phone.replace(/[()\s.]/g, ""))) flags.push(tx("Phone number is not a valid 10-digit number", "El teléfono no es un número válido de 10 dígitos"));
+  if (!ZIPS[f.zip]) flags.push(tx("ZIP code is outside the Huntsville / Madison pilot area", "El código postal está fuera del área piloto de Huntsville / Madison"));
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   const dup = allListings().find(l => norm(l.addr) === norm(f.addr) || norm(f.name).includes(norm(l.name)));
-  if (dup) flags.push(`Possible duplicate of "${dup.name}" at ${dup.addr}`);
-  if (/[A-Z]{6,}/.test(f.name)) flags.push("Name uses all-caps marketing language");
+  if (dup) flags.push(tx(`Possible duplicate of "${dup.name}" at ${dup.addr}`, `Posible duplicado de "${dup.name}" en ${dup.addr}`));
+  if (/[A-Z]{6,}/.test(f.name)) flags.push(tx("Name uses all-caps marketing language", "El nombre usa mayúsculas de publicidad"));
   return flags;
 }
 async function aiScreen(f) {
@@ -834,49 +960,51 @@ async function submitListing(F, out, btn) {
   if (!S.org) return;
   const raw = { name: F["f-name"].value, type: F["f-type"].value, zip: F["f-zip"].value, addr: F["f-addr"].value, hours: F["f-hours"].value, phone: F["f-phone"].value, elig: F["f-elig"].value, desc: F["f-desc"].value };
   out.replaceChildren();
-  if (!clean(raw.name, 80) || !clean(raw.addr, 100)) { out.append(el("p", { class: "err", text: "Add at least a name and street address." })); return; }
-  if (!rateLimit("submission", 3, 10 * 60000)) { out.append(el("p", { class: "err", text: "Too many submissions from this account. Please wait 10 minutes." })); return; }
-  btn.disabled = true; btn.textContent = "Screening…";
+  if (!clean(raw.name, 80) || !clean(raw.addr, 100)) { out.append(el("p", { class: "err", text: tx("Add at least a name and street address.", "Agregue al menos un nombre y una dirección.") })); return; }
+  if (!rateLimit("submission", 3, 10 * 60000)) { out.append(el("p", { class: "err", text: tx("Too many submissions from this account. Please wait 10 minutes.", "Demasiados envíos desde esta cuenta. Espere 10 minutos.") })); return; }
+  btn.disabled = true; btn.textContent = tx("Screening…", "Revisando…");
   const ruleFlags = ruleScreen(raw);
-  if (ruleFlags.some(f => f.startsWith("Code-like"))) logEvent("warn", "Blocked code-like text in a listing submission (sanitized before storage)");
+  if (Object.values(raw).some(looksLikeCode)) logEvent("warn", "Blocked code-like text in a listing submission (sanitized before storage)", "Se bloqueó texto que parece código en un envío (limpiado antes de guardar)");
   const strip = (v, n) => clean(String(v).replace(/<[^>]*>/g, ""), n);
   const safe = { name: strip(raw.name, 80), type: raw.type, zip: clean(raw.zip, 5), addr: strip(raw.addr, 100), hours: strip(raw.hours, 60), phone: clean(raw.phone, 20), elig: strip(raw.elig, 120), desc: strip(raw.desc, 300) };
   const ai = await aiScreen(safe);
-  btn.disabled = false; btn.textContent = "Screen and submit";
+  btn.disabled = false; btn.textContent = tx("Screen and submit", "Revisar y enviar");
   const ruleRisk = ruleFlags.length >= 3 ? "high" : ruleFlags.length ? "medium" : "low"; const order = { low: 0, medium: 1, high: 2 };
   const risk = ai && order[ai.risk] > order[ruleRisk] ? ai.risk : ruleRisk;
   const sub = { ...safe, org: S.org.name, orgId: S.org.id, status: "pending", risk, ruleFlags, aiFlags: ai ? ai.flags : [], aiUsed: !!ai, at: Date.now() };
   let saved = false;
-  if (db) { try { await db.collection("submissions").add(sub); saved = true; } catch (e) { logEvent("warn", "Could not save submission (" + (e && e.code) + ")"); } }
+  if (db) { try { await db.collection("submissions").add(sub); saved = true; } catch (e) { logEvent("warn", "Could not save submission (" + (e && e.code) + ")", "No se pudo guardar el envío (" + (e && e.code) + ")"); } }
   if (!saved) S.submissions.push({ ...sub, _id: "local-" + Date.now() });
-  logEvent(risk === "high" ? "warn" : "ok", `Listing submitted by ${S.org.name}: "${safe.name}" · risk ${risk}`);
+  logEvent(risk === "high" ? "warn" : "ok", `Listing submitted by ${S.org.name}: "${safe.name}" · risk ${risk}`, `Lugar enviado por ${S.org.name}: "${safe.name}" · ${riskLabel(risk)}`);
   out.append(screenCard(sub, true)); renderNav();
 }
 function screenCard(sub, own) {
-  const flags = [...(sub.ruleFlags || []).map(f => "Rule check: " + f), ...(sub.aiFlags || []).map(f => "AI: " + f)];
-  return el("div", { class: "screenres " + sub.risk },
-    el("b", { text: `Screening result: ${sub.risk} risk` + (sub.aiUsed ? " (AI + rule checks)" : " (rule checks)") }),
-    flags.length ? el("ul", {}, ...flags.map(f => el("li", { text: f }))) : el("span", { text: "No problems found." }),
-    own ? el("span", { class: "muted small", text: "Sent to the review queue. It goes live only after a person approves it." }) : null);
+  const flags = [...(sub.ruleFlags || []).map(f => tx("Rule check: ", "Regla: ") + f), ...(sub.aiFlags || []).map(f => tx("AI: ", "IA: ") + f)];
+  return el("div", { class: "screenres " + sub.risk, role: "status" },
+    el("b", { text: tx("Screening result: ", "Resultado de la revisión: ") + riskLabel(sub.risk) + (sub.aiUsed ? tx(" (AI + rule checks)", " (IA + reglas)") : tx(" (rule checks)", " (reglas)")) }),
+    flags.length ? el("ul", {}, ...flags.map(f => el("li", { text: f }))) : el("span", { text: tx("No problems found.", "No se encontraron problemas.") }),
+    own ? el("span", { class: "muted small", text: tx("Sent to the review queue. It goes live only after a person approves it.", "Enviado a revisión. Solo se publica cuando una persona lo aprueba.") }) : null);
+}
+function riskLabel(r) { return ({ low: tx("low risk", "riesgo bajo"), medium: tx("medium risk", "riesgo medio"), high: tx("high risk", "riesgo alto") })[r] || r;
 }
 
 // ---------- Review ----------
 async function decide(sub, approve) {
-  if (!canReview) { toast("Only editors can approve listings."); return; }
+  if (!canReview) { toast(tx("Only editors can approve listings.", "Solo los editores pueden aprobar lugares.")); return; }
   if (approve) {
     const c = ZIPS[sub.zip] || ZIPS["35801"]; const j = () => (Math.random() - .5) * .02;
     const listing = { id: "o" + Date.now().toString(36), name: sub.name, type: sub.type, addr: sub.addr, zip: ZIPS[sub.zip] ? sub.zip : "35801", lat: c[0] + j(), lng: c[1] + j(), phone: sub.phone,
       tags: ["groceries","noId"].concat(/wheelchair/i.test(sub.desc) ? ["wheelchair"] : []), elig: sub.elig || "See organizer", food: sub.desc || "See organizer", verifiedAt: Date.now(), org: true, openFrom: 9, openTo: 17 };
-    if (db) { try { await db.collection("listings").doc(listing.id).set(listing); } catch (e) { S.approved.push({ ...listing, hours: wk([0,1,2,3,4,5,6], 9, 17) }); logEvent("warn", "Approval kept in this browser only (" + (e && e.code) + ")"); } }
+    if (db) { try { await db.collection("listings").doc(listing.id).set(listing); } catch (e) { S.approved.push({ ...listing, hours: wk([0,1,2,3,4,5,6], 9, 17) }); logEvent("warn", "Approval kept in this browser only (" + (e && e.code) + ")", "Aprobación guardada solo en este navegador (" + (e && e.code) + ")"); } }
     else S.approved.push({ ...listing, hours: wk([0,1,2,3,4,5,6], 9, 17) });
-    logEvent("ok", `Reviewer approved "${sub.name}" · now live with a verified-organizer badge`); toast(`"${sub.name}" is now live in search.`);
-  } else logEvent("ok", `Reviewer rejected "${sub.name}"`);
+    logEvent("ok", `Reviewer approved "${sub.name}" · now live with a verified-organizer badge`, `Revisor aprobó "${sub.name}" · publicado con insignia de organizador verificado`); toast(tx(`"${sub.name}" is now live in search.`, `"${sub.name}" ya aparece en la búsqueda.`));
+  } else logEvent("ok", `Reviewer rejected "${sub.name}"`, `Revisor rechazó "${sub.name}"`);
   if (db && sub._id && !String(sub._id).startsWith("local-")) { try { await db.doc("submissions/" + sub._id).update({ status: approve ? "approved" : "rejected" }); } catch (e) {} }
   sub.status = approve ? "approved" : "rejected"; render();
 }
 async function resolveReport(r) {
   if (db && r._id) { try { await db.doc("reports/" + r._id).update({ status: "resolved" }); } catch (e) {} }
-  r.status = "resolved"; logEvent("ok", `Report resolved for ${r.listingName}`); render();
+  r.status = "resolved"; logEvent("ok", `Report resolved for ${r.listingName}`, `Reporte resuelto para ${r.listingName}`); render();
 }
 
 // ================= Boot =================
